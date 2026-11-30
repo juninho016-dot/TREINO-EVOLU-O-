@@ -1,4 +1,4 @@
-const CACHE_NAME='projeto-evolucao-v32';
+const CACHE_NAME='projeto-evolucao-v33';
 const APP_SHELL=['./','./index.html','./manifest.webmanifest'];
 
 self.addEventListener('install',event=>{
