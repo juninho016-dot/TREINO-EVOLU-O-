@@ -1,55 +1,65 @@
-const CACHE_NAME='projeto-evolucao-v33';
-const APP_SHELL=['./','./index.html','./manifest.webmanifest'];
+const CACHE_NAME = 'projeto-evolucao-v34';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.webmanifest'
+];
 
-self.addEventListener('install',event=>{
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache=>cache.addAll(APP_SHELL))
-      .then(()=>self.skipWaiting())
-  );
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(APP_SHELL);
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener('activate',event=>{
-  event.waitUntil(
-    caches.keys()
-      .then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key))))
-      .then(()=>self.clients.claim())
-  );
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith('projeto-evolucao-') && key !== CACHE_NAME)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener('fetch',event=>{
-  const request=event.request;
-  if(request.method!=='GET')return;
-  const url=new URL(request.url);
-  if(url.origin!==self.location.origin)return;
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
 
-  event.respondWith((async()=>{
-    const isPage=request.mode==='navigate' || url.pathname.endsWith('/index.html') || url.pathname==='/';
-    if(isPage){
-      try{
-        const response=await fetch(request,{cache:'no-cache'});
-        if(response.ok){
-          const cache=await caches.open(CACHE_NAME);
-          await cache.put(request,response.clone());
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith((async () => {
+    const isNavigation = request.mode === 'navigate';
+    const cache = await caches.open(CACHE_NAME);
+
+    if (isNavigation) {
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) {
+          await cache.put(request, response.clone());
+          await cache.put('./index.html', response.clone());
         }
         return response;
-      }catch(error){
-        const fallback=await caches.match(request) || await caches.match('./index.html');
-        if(fallback)return fallback;
-        throw error;
+      } catch (error) {
+        return (await caches.match(request)) ||
+          (await caches.match('./index.html')) ||
+          (await caches.match('./'));
       }
     }
 
-    const cached=await caches.match(request);
-    if(cached)return cached;
-    try{
-      const response=await fetch(request);
-      if(response.ok){
-        const cache=await caches.open(CACHE_NAME);
-        await cache.put(request,response.clone());
+    const cached = await caches.match(request);
+    if (cached) return cached;
+
+    try {
+      const response = await fetch(request);
+      if (response && response.ok && response.type === 'basic') {
+        await cache.put(request, response.clone());
       }
       return response;
-    }catch(error){
+    } catch (error) {
+      const fallback = await caches.match(request);
+      if (fallback) return fallback;
       throw error;
     }
   })());
