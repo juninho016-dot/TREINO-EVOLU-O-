@@ -1,10 +1,10 @@
 {
-  "name": "Psicopata 2.0pata 2.0 — Projeto Evolução",
-  "short_name": "Modo Psico",
+  "name": "Modo Psicopata 2.0 — Projeto Evolução",
+  "short_name": "Psicopata 2.0",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#08090b",
+  "background_color": "#070708",
   "theme_color": "#070708",
   "lang": "pt-BR"
 }
