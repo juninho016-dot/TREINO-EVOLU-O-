@@ -1,9 +1,10 @@
-const CACHE_NAME = 'projeto-evolucao-v38';
+const CACHE_NAME = 'projeto-evolucao-v39';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './skull-bg.jpg'
+  './skull-bg.jpg',
+  './skull-icon.svg'
 ];
 
 self.addEventListener('install', event => {
