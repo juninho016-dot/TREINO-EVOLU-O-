@@ -1,4 +1,4 @@
-const CACHE_NAME = 'projeto-evolucao-v36';
+const CACHE_NAME = 'projeto-evolucao-v37';
 const APP_SHELL = [
   './',
   './index.html',
