@@ -9,15 +9,15 @@
 @media(min-width:650px){.wrap{padding-top:28px}.hero{padding:30px}.slots{grid-template-columns:repeat(4,1fr)}.modalback{align-items:center}}
 </style></head>
 <body><main class="wrap">
-<header class="hero"><div class="topline"><div><div class="eyebrow">Beleza • cuidado • carinho</div><h1>Agenda Bela</h1><p>Escolha seu dia e reserve seu horário.</p></div><span class="demo">PRÉVIA • DEMONSTRAÇÃO</span></div></header>
+<header class="hero"><div class="topline"><div><div class="eyebrow">Beleza • cuidado • carinho</div><h1>Agenda Bela</h1><p>Escolha seu dia e reserve seu horário • 1h30 por cliente.</p></div><span class="demo">PRÉVIA • DEMONSTRAÇÃO</span></div></header>
 <section class="section"><h2>Escolha o dia</h2><div class="week" id="week"></div></section>
-<section class="panel"><div class="panelhead"><h2 id="dayTitle">Horários disponíveis</h2><div class="legend"><span><i class="dot" style="background:#27845b"></i>Livre</span><span><i class="dot" style="background:#b64c61"></i>Ocupado</span></div></div><div class="slots" id="slots"></div><div class="foot">Toque em um horário livre para agendar.</div></section>
+<section class="panel"><div class="panelhead"><h2 id="dayTitle">Horários disponíveis</h2><div class="legend"><span><i class="dot" style="background:#27845b"></i>Livre</span><span><i class="dot" style="background:#b64c61"></i>Ocupado</span></div></div><div class="slots" id="slots"></div><div class="foot">Cada atendimento dura 1h30. Toque em um horário livre para agendar.</div></section>
 <section class="section panel"><div class="panelhead"><h2>Painel da profissional</h2><button class="btn secondary" id="adminToggle">Abrir painel</button></div><div id="admin" hidden><div class="adminbar"><button class="btn secondary" id="reset">Restaurar exemplo</button></div><p class="foot">Aqui você acompanha as reservas feitas neste aparelho nesta demonstração.</p><div class="adminlist" id="appointments"></div></div></section>
 <div class="note"><b>Esta é uma prévia visual.</b> As reservas ficam somente neste navegador. Ainda não há banco de dados compartilhado, confirmação automática de Pix ou publicação para clientes reais.</div>
 </main>
 <div class="modalback" id="modal"><div class="modal"><h2>Reservar horário</h2><p id="chosen"></p><form id="booking"><div class="field"><label for="name">Seu nome</label><input id="name" required maxlength="60" placeholder="Digite seu nome"></div><div class="field"><label for="service">Serviço</label><select id="service"><option value="Unha e pé">Unha e pé — R$ 60,00</option><option value="Mão">Mão — R$ 30,00</option><option value="Pé">Pé — R$ 35,00</option><option value="Mão e pé">Mão e pé — R$ 60,00</option></select></div><div class="field"><label for="phone">WhatsApp (opcional)</label><input id="phone" inputmode="tel" placeholder="(00) 00000-0000"></div><div class="actions"><button type="button" class="btn secondary" id="cancel">Voltar</button><button class="btn" type="submit">Confirmar reserva</button></div></form></div></div><div class="toast" id="toast"></div>
 <script>
-const hours=['08:00','09:00','10:00','11:00','13:00','14:00','15:00','16:00'];
+const hours=['08:00','09:30','11:00','13:00','14:30','16:00'];
 const seed=[
  {day:0,time:'08:00',name:'Maria',service:'Unha e pé'},
  {day:2,time:'11:00',name:'Ana',service:'Mão'},
