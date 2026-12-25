@@ -9,7 +9,7 @@
 <footer>LC UNHAS E BELEZA · Luciana Bressiano</footer></main>
 <script>
 const days=document.getElementById('days'),slots=document.getElementById('slots'),dateTitle=document.getElementById('dateTitle'),statusBox=document.getElementById('status');let chosenDate='',chosenTime='';
-const names=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];const times=[];for(let h=7;h<=17;h+=1){times.push(String(h).padStart(2,'0')+':00');if(h<17)times.push(String(h).padStart(2,'0')+':30')}
+const names=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];const times=['07:00','08:30','10:00','11:30','13:00','14:30','16:00','17:30']
 function dateKey(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}function saved(){try{return JSON.parse(localStorage.getItem('lcBookings')||'{}')}catch(e){return {}}}
 function cycleTuesday(){let now=new Date(),d=new Date(now);d.setHours(12,0,0,0);let back=(now.getDay()-2+7)%7;d.setDate(d.getDate()-back);if(now.getDay()===0||now.getDay()===1||(now.getDay()===6&&now.getHours()>=20))d.setDate(d.getDate()+7);return d}
 function renderDays(){days.innerHTML='';let start=cycleTuesday();for(let n=0;n<5;n++){let d=new Date(start);d.setDate(start.getDate()+n);let b=document.createElement('button');b.textContent=names[d.getDay()].replace('-feira','').toUpperCase()+' · '+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});b.className=chosenDate===dateKey(d)?'active':'';b.onclick=()=>{chosenDate=dateKey(d);chosenTime='';renderDays();renderSlots()};days.append(b)}}
