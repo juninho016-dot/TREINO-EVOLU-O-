@@ -1,49 +1,15 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080808"><title>LC Unhas e Beleza | Agendamento</title>
-<style>
-:root{--bg:#080808;--card:#141414;--ink:#f4f0e8;--muted:#aaa18f;--gold:#d4ad59;--gold2:#f2d990;--line:#49391f}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.wrap{max-width:760px;margin:auto;padding:16px 14px 42px}
-.hero{background:#000;border:1px solid #8c6c32;border-radius:16px;overflow:hidden;box-shadow:0 12px 30px #0008;margin:4px 0 22px}.hero.logo-only{display:block;padding:0}.hero.logo-only .brandmark{display:block;width:88%;height:auto;max-height:none;object-fit:contain;background:#000;margin:0 auto}
-.section{margin-top:18px}.section h2{font-family:Georgia,serif;color:var(--gold2);font-size:21px;font-weight:400;margin:0 0 13px}
-.week{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.day{border:1px solid #e2c273;background:linear-gradient(145deg,#f6df9a,#d4a843 55%,#a87925);border-radius:12px;padding:12px 3px;text-align:center;color:#171006;box-shadow:0 2px 8px #c49a4225}.day small{display:block;color:#38270a;font-size:11px}.day b{display:block;font-size:14px;margin-top:4px}.day.active{background:linear-gradient(145deg,#ffe9a8,#e2b84f 55%,#c18a27);border:2px solid #fff0b0;color:#090909;box-shadow:0 0 0 2px #c49a4240}.day.active small{color:#17120a}
-.panel{background:linear-gradient(145deg,#171717,#101010);border:1px solid var(--line);border-radius:17px;padding:17px;margin-top:14px}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.panelhead h2{margin:0;font-family:Georgia,serif;color:var(--gold2);font-size:21px;font-weight:400}.legend{display:flex;gap:10px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.slot{border:1px solid #d4a843;background:linear-gradient(145deg,#f6df9a,#d4a843 55%,#b78324);border-radius:11px;padding:12px 8px;text-align:left;color:#171006}.slot strong{display:block;font-size:15px}.slot span{font-size:11px}.slot.busy{border:1px solid #ff5268;background:linear-gradient(145deg,#a92b3d,#751827);color:#fff;cursor:not-allowed;box-shadow:inset 0 0 0 1px #ff8290}.slot.active{outline:2px solid #fff0b0}.foot{font-size:12px;color:var(--muted);margin:12px 2px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;font-weight:650;color:var(--gold2)}.field input,.field select{width:100%;border:1px solid #66512d;border-radius:10px;padding:12px;background:#090909;color:var(--ink)}.btn{border:0;background:linear-gradient(145deg,#f6df9a,#d4a843 55%,#b78324);color:#171006;border-radius:11px;padding:13px 15px;font-weight:750}.btn.full{width:100%}.modalback{position:fixed;inset:0;background:#000c;display:none;align-items:end;justify-content:center;padding:12px;z-index:5}.modalback.show{display:flex}.modal{background:#151515;border:1px solid #806333;border-radius:20px;padding:20px;width:min(100%,480px);box-shadow:0 15px 60px #000b}.modal h2{margin:0 0 4px;color:var(--gold2);font-family:Georgia,serif}.modal p{color:var(--muted);font-size:13px;margin:0 0 16px}.actions{display:flex;gap:8px;margin-top:16px}.actions>*{flex:1}.btn.secondary{background:#28231a;color:#f0d28a;border:1px solid #806333}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#050505;border:1px solid #806333;color:#f5dfad;padding:11px 16px;border-radius:30px;display:none;font-size:13px;z-index:8}
-@media(min-width:650px){.wrap{padding-top:24px}.hero{margin-bottom:26px}.slots{grid-template-columns:repeat(4,1fr)}.modalback{align-items:center}}
-</style></head>
-<body><main class="wrap">
-<header class="hero logo-only"><img class="brandmark" src="https://raw.githubusercontent.com/juninho016-dot/TREINO-EVOLU-O-/main/agenda-demo/Monograma%20Dourado%20de%20Nail%20Designer.png" alt="Logo LC Unhas e Beleza"></header>
-<section class="section"><h2>Escolha o dia</h2><div class="week" id="week"></div><p class="foot">Agenda de terça a sábado. Cada atendimento dura 1 hora e 30 minutos.</p></section>
-<section class="panel"><div class="panelhead"><h2 id="dayTitle">Horários disponíveis</h2><div class="legend"><span><i class="dot" style="background:#d4a843"></i>Livre</span><span><i class="dot" style="background:#b64c61"></i>Ocupado</span></div></div><div class="slots" id="slots"></div><div class="foot">Atendimento das 7h às 19h. Último horário com início às 17h30.</div></section>
-<section class="panel"><h2 style="font-family:Georgia,serif;color:var(--gold2);font-weight:400">Seus dados</h2><div class="field"><label for="name">Nome completo</label><input id="name" maxlength="60" placeholder="Digite seu nome"></div><div class="field"><label for="gender">Tipo de atendimento</label><select id="gender"><option value="">Selecione feminino ou masculino</option><option value="Feminino">Feminino</option><option value="Masculino">Masculino</option></select></div><div class="field"><label for="service">Serviço desejado</label><select id="service" disabled><option value="">Selecione o serviço</option></select></div><div class="field"><label for="phone">WhatsApp</label><input id="phone" inputmode="tel" placeholder="(00) 00000-0000"></div>
-<div class="foot" id="policy" style="border:1px solid #806333;border-radius:10px;padding:12px;color:#f2d990"><strong>Política de cancelamento e falta</strong><br>Em caso de não comparecimento, será cobrada taxa de 50% do valor do serviço. Avisando com pelo menos 2 horas de antecedência, a taxa não será cobrada.</div><button class="btn full" id="book">SOLICITAR AGENDAMENTO</button><p class="foot" id="bookingNote">A solicitação desta demonstração fica salva somente neste navegador.</p></section>
-</main>
-<div class="modalback" id="modal"><div class="modal"><h2>Confirmar horário</h2><p id="chosen"></p><div class="actions"><button type="button" class="btn secondary" id="cancel">Voltar</button><button class="btn" id="confirm">Confirmar reserva</button></div></div></div><div class="toast" id="toast"></div>
-<script>
-const hours=['07:00','08:30','10:00','11:30','13:00','14:30','16:00','17:30'];
-const $=id=>document.getElementById(id),days=['Ter','Qua','Qui','Sex','Sáb'];
-const prices={Feminino:{'Fazer a mão':40,'Fazer o pé':40,'Mão e pé':70},Masculino:{'Fazer a mão':35,'Fazer o pé':35,'Mão e pé':60}};
-function updateServices(){const gender=$('gender').value,service=$('service');service.replaceChildren(new Option('Selecione o serviço',''));service.disabled=!prices[gender];if(prices[gender]){Object.entries(prices[gender]).forEach(([name,price])=>service.add(new Option(name+' — R$ '+price.toFixed(2).replace('.',','),name)))}updatePolicy()}
-function updatePolicy(){const gender=$('gender').value,service=$('service').value,policy=$('policy');if(!policy)return;if(!gender||!service||!prices[gender]||prices[gender][service]===undefined){policy.innerHTML='<strong>Política de cancelamento e falta</strong><br>Em caso de não comparecimento, será cobrada taxa de 50% do valor do serviço. Avisando com pelo menos 2 horas de antecedência, a taxa não será cobrada.';return}const fee=prices[gender][service]/2;policy.innerHTML='<strong>Política de cancelamento e falta</strong><br>Em caso de não comparecimento, será cobrada taxa de 50% do valor do serviço: R$ '+fee.toFixed(2).replace('.',',')+'. Avisando com pelo menos 2 horas de antecedência, a taxa não será cobrada.'}
-$('gender').onchange=updateServices;
-$('service').onchange=updatePolicy;
-
-function getTuesdayStart(){let now=new Date(),d=new Date(now);d.setHours(0,0,0,0);let back=(d.getDay()-2+7)%7;d.setDate(d.getDate()-back);if(now.getDay()===0||now.getDay()===1||(now.getDay()===6&&now.getHours()>=20))d.setDate(d.getDate()+7);return d}
-let weekStart=getTuesdayStart(),selectedDay=0,selectedTime='',bookings=JSON.parse(localStorage.getItem('lcBookingsByDate')||'{}'),cycleStamp='';
-function dateAt(i){let d=new Date(weekStart);d.setDate(d.getDate()+i);return d}
-function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function dateLabel(d){return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
-function renderWeek(){$('week').innerHTML=days.map((n,i)=>'<button class="day '+(i===selectedDay?'active':'')+'" data-day="'+i+'"><small>'+n+'</small><b>'+dateLabel(dateAt(i))+'</b></button>').join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDay=+b.dataset.day;selectedTime='';render()})}
-function renderSlots(){let d=dateAt(selectedDay),key=dateKey(d),taken=bookings[key]||[];$('dayTitle').textContent=days[selectedDay]+' • '+d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'});$('slots').innerHTML=hours.map(t=>{let busy=taken.includes(t);return '<button class="slot '+(busy?'busy':'')+'" '+(busy?'disabled':'data-time="'+t+'"')+'><strong>'+t+'</strong><span>'+(busy?'Agendado':'Livre • Agendar')+'</span></button>'}).join('');document.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{selectedTime=b.dataset.time;openBooking()})}
-function render(){renderWeek();renderSlots()}
-function openBooking(){if(!$('name').value.trim()||!$('service').value||!$('phone').value.trim()){toast('Preencha nome, serviço e WhatsApp antes de escolher o horário.');return}let d=dateAt(selectedDay);$('chosen').textContent=days[selectedDay]+' • '+d.toLocaleDateString('pt-BR')+' às '+selectedTime;$('modal').classList.add('show')}
-function closeModal(){$('modal').classList.remove('show')}
-function save(){localStorage.setItem('lcBookingsByDate',JSON.stringify(bookings))}
-function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
-$('book').onclick=()=>{if(!$('name').value.trim()||!$('service').value||!$('phone').value.trim()){toast('Preencha nome, serviço e WhatsApp.');return}if(!selectedTime){toast('Escolha um dia e um horário disponível.');return}openBooking()};
-$('confirm').onclick=()=>{let key=dateKey(dateAt(selectedDay));bookings[key]=bookings[key]||[];if(bookings[key].includes(selectedTime)){toast('Esse horário já foi reservado. Escolha outro.');closeModal();renderSlots();return}bookings[key].push(selectedTime);save();closeModal();selectedTime='';renderSlots();toast('Solicitação registrada neste aparelho!')};
-$('cancel').onclick=closeModal;$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
-function refreshWeek(){let fresh=getTuesdayStart(),stamp=dateKey(fresh);if(stamp!==cycleStamp){cycleStamp=stamp;weekStart=fresh;selectedDay=0;selectedTime='';render()}}
-refreshWeek();render();setInterval(refreshWeek,30000);
-</script></body></html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0;url=./lc-unhas/">
+<link rel="canonical" href="./lc-unhas/">
+<title>LC Unhas e Beleza</title>
+<script>window.location.replace('./lc-unhas/' + window.location.search + window.location.hash);</script>
+</head>
+<body>
+<p>Redirecionando para o aplicativo da LC Unhas e Beleza…</p>
+<p><a href="./lc-unhas/">Abrir o aplicativo</a></p>
+</body>
+</html>
