@@ -31,10 +31,17 @@
 <section class="section"><h2>Escolha o dia</h2><div class="week" id="week"></div><p class="foot">Agenda de terça a sábado. Cada atendimento dura 1 hora e 30 minutos.</p></section>
 <section class="panel"><div class="panelhead"><h2 id="dayTitle">Horários disponíveis</h2><div class="legend"><span><i class="dot" style="background:#d4a843"></i>Livre</span><span><i class="dot" style="background:#b64c61"></i>Ocupado</span></div></div><div class="slots" id="slots"></div><div class="foot">Atendimento das 7h às 19h. Último horário com início às 17h30.</div></section>
 <section class="panel"><h2 style="font-family:Georgia,serif;color:var(--gold2);font-weight:400">Seus dados</h2><div class="field"><label for="name">Nome completo</label><input id="name" maxlength="60" placeholder="Digite seu nome"></div><div class="field"><label for="gender">Tipo de atendimento</label><select id="gender"><option value="">Selecione feminino ou masculino</option><option value="Feminino">Feminino</option><option value="Masculino">Masculino</option></select></div><div class="field"><label for="service">Serviço desejado</label><select id="service" disabled><option value="">Selecione o serviço</option></select></div><div class="field"><label for="phone">WhatsApp</label><input id="phone" inputmode="tel" placeholder="(00) 00000-0000"></div>
-<div class="foot" id="policy" style="border:1px solid #806333;border-radius:10px;padding:12px;color:#f2d990"><strong>Política de cancelamento e falta</strong><br>Em caso de não comparecimento, será cobrada taxa de 50% do valor do serviço. Avisando com pelo menos 2 horas de antecedência, a taxa não será cobrada.</div><button class="btn full" id="book">SOLICITAR AGENDAMENTO</button><p class="foot" id="bookingNote">A solicitação desta demonstração fica salva somente neste navegador.</p></section>
+<div class="foot" id="policy" style="border:1px solid #806333;border-radius:10px;padding:12px;color:#f2d990"><strong>Política de cancelamento e falta</strong><br>Em caso de não comparecimento, será cobrada taxa de 50% do valor do serviço. Avisando com pelo menos 2 horas de antecedência, a taxa não será cobrada.</div><button class="btn full" id="book">SOLICITAR AGENDAMENTO</button><p class="foot" id="bookingNote">O horário é compartilhado em tempo real. Seus dados pessoais ficam protegidos.</p></section>
 </main>
 <div class="modalback" id="modal"><div class="modal"><h2>Confirmar horário</h2><p id="chosen"></p><div class="actions"><button type="button" class="btn secondary" id="cancel">Voltar</button><button class="btn" id="confirm">Confirmar reserva</button></div></div></div><div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
+const firebaseConfig={apiKey:"AIzaSyBESpeE799zOInMruGjY5zLaws9-onrmjQ",authDomain:"lc-unhas-e-beleza.firebaseapp.com",databaseURL:"https://lc-unhas-e-beleza-default-rtdb.firebaseio.com",projectId:"lc-unhas-e-beleza",storageBucket:"lc-unhas-e-beleza.firebasestorage.app",messagingSenderId:"106759798211",appId:"1:106759798211:web:750963493770a1fa431176",measurementId:"G-XNVDY8KS2R"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.database();
+let authReady=auth.signInAnonymously().then(()=>true).catch(err=>{console.error(err);toast('Não foi possível conectar. Atualize a página e tente novamente.');return false;});
 const hours=['07:00','08:30','10:00','11:30','13:00','14:30','16:00','17:30'];
 const $=id=>document.getElementById(id),days=['Ter','Qua','Qui','Sex','Sáb'];
 const prices={Feminino:{'Fazer a mão':40,'Fazer o pé':40,'Mão e pé':70},Masculino:{'Fazer a mão':35,'Fazer o pé':35,'Mão e pé':60}};
@@ -44,7 +51,9 @@ $('gender').onchange=updateServices;
 $('service').onchange=updatePolicy;
 
 function getTuesdayStart(){let now=new Date(),d=new Date(now);d.setHours(0,0,0,0);let back=(d.getDay()-2+7)%7;d.setDate(d.getDate()-back);if(now.getDay()===0||now.getDay()===1||(now.getDay()===6&&now.getHours()>=20))d.setDate(d.getDate()+7);return d}
-let weekStart=getTuesdayStart(),selectedDay=0,selectedTime='',bookings=JSON.parse(localStorage.getItem('lcBookingsByDate')||'{}'),cycleStamp='';
+let weekStart=getTuesdayStart(),selectedDay=0,selectedTime='',bookings={},cycleStamp='';
+function watchDate(d){const key=dateKey(d);db.ref('publicSlots/'+key).on('value',snap=>{bookings[key]=Object.keys(snap.val()||{});renderSlots()})}
+for(let i=0;i<5;i++)watchDate(dateAt(i));
 function dateAt(i){let d=new Date(weekStart);d.setDate(d.getDate()+i);return d}
 function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dateLabel(d){return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
@@ -53,10 +62,9 @@ function renderSlots(){let d=dateAt(selectedDay),key=dateKey(d),taken=bookings[k
 function render(){renderWeek();renderSlots()}
 function openBooking(){if(!$('name').value.trim()||!$('service').value||!$('phone').value.trim()){toast('Preencha nome, serviço e WhatsApp antes de escolher o horário.');return}let d=dateAt(selectedDay);$('chosen').textContent=days[selectedDay]+' • '+d.toLocaleDateString('pt-BR')+' às '+selectedTime;$('modal').classList.add('show')}
 function closeModal(){$('modal').classList.remove('show')}
-function save(){localStorage.setItem('lcBookingsByDate',JSON.stringify(bookings))}
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
 $('book').onclick=()=>{if(!$('name').value.trim()||!$('service').value||!$('phone').value.trim()){toast('Preencha nome, serviço e WhatsApp.');return}if(!selectedTime){toast('Escolha um dia e um horário disponível.');return}openBooking()};
-$('confirm').onclick=()=>{let key=dateKey(dateAt(selectedDay));bookings[key]=bookings[key]||[];if(bookings[key].includes(selectedTime)){toast('Esse horário já foi reservado. Escolha outro.');closeModal();renderSlots();return}bookings[key].push(selectedTime);save();closeModal();selectedTime='';renderSlots();toast('Solicitação registrada neste aparelho!')};
+$('confirm').onclick=async()=>{const ok=await authReady;if(!ok||!auth.currentUser){toast('Não foi possível conectar ao sistema. Tente novamente.');return}const key=dateKey(dateAt(selectedDay)),slot=selectedTime,uid=auth.currentUser.uid,privateRef=db.ref('privateBookings/'+uid+'/'+key+'/'+slot),slotRef=db.ref('publicSlots/'+key+'/'+slot);const record={name:$('name').value.trim(),gender:$('gender').value,service:$('service').value,phone:$('phone').value.trim(),createdAt:firebase.database.ServerValue.TIMESTAMP};try{await privateRef.set(record);const result=await slotRef.transaction(current=>current===null?true:undefined);if(!result.committed){await privateRef.remove();toast('Esse horário acabou de ser reservado. Escolha outro.');closeModal();return}closeModal();selectedTime='';renderSlots();toast('Solicitação enviada e horário reservado!')}catch(err){console.error(err);try{await privateRef.remove()}catch(e){}toast('Não foi possível concluir. Confira a conexão e tente novamente.')}};
 $('cancel').onclick=closeModal;$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
 function refreshWeek(){let fresh=getTuesdayStart(),stamp=dateKey(fresh);if(stamp!==cycleStamp){cycleStamp=stamp;weekStart=fresh;selectedDay=0;selectedTime='';render()}}
 refreshWeek();render();setInterval(refreshWeek,30000);
