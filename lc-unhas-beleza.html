@@ -22,12 +22,13 @@
 <div class="modalback" id="modal"><div class="modal"><h2>Confirmar horário</h2><p id="chosen"></p><div class="actions"><button type="button" class="btn secondary" id="cancel">Voltar</button><button class="btn" id="confirm">Confirmar reserva</button></div></div></div><div class="toast" id="toast"></div>
 <script>
 const hours=['07:00','08:30','10:00','11:30','13:00','14:30','16:00','17:30'];
+const $=id=>document.getElementById(id),days=['Ter','Qua','Qui','Sex','Sáb'];
 const prices={Feminino:{'Fazer a mão':40,'Fazer o pé':40,'Mão e pé':70},Masculino:{'Fazer a mão':35,'Fazer o pé':35,'Mão e pé':60}};
 function updateServices(){const gender=$('gender').value,service=$('service');service.innerHTML='<option value="">Selecione o serviço</option>';service.disabled=!gender;if(gender){Object.entries(prices[gender]).forEach(([name,price])=>{let o=document.createElement('option');o.value=name;o.textContent=name+' — R$ '+price.toFixed(2).replace('.',',');service.appendChild(o)})}updatePolicy()}
 function updatePolicy(){const gender=$('gender').value,service=$('service').value,policy=$('policy');if(!gender||!service){policy.innerHTML='<strong>Política de cancelamento e falta</strong><br>Em caso de não comparecimento, será cobrada taxa de 50% do valor do serviço. Avisando com pelo menos 2 horas de antecedência, a taxa não será cobrada.';return}const fee=prices[gender][service]/2;policy.innerHTML='<strong>Política de cancelamento e falta</strong><br>Em caso de não comparecimento, será cobrada taxa de 50% do valor do serviço: R$ '+fee.toFixed(2).replace('.',',')+'. Avisando com pelo menos 2 horas de antecedência, a taxa não será cobrada.'}
 $('gender').addEventListener('change',()=>{$('service').value='';updateServices()});
 $('service').addEventListener('change',updatePolicy);
-const $=id=>document.getElementById(id),days=['Ter','Qua','Qui','Sex','Sáb'];
+
 function getTuesdayStart(){let now=new Date(),d=new Date(now);d.setHours(0,0,0,0);let back=(d.getDay()-2+7)%7;d.setDate(d.getDate()-back);if(now.getDay()===0||now.getDay()===1||(now.getDay()===6&&now.getHours()>=20))d.setDate(d.getDate()+7);return d}
 let weekStart=getTuesdayStart(),selectedDay=0,selectedTime='',bookings=JSON.parse(localStorage.getItem('lcBookingsByDate')||'{}'),cycleStamp='';
 function dateAt(i){let d=new Date(weekStart);d.setDate(d.getDate()+i);return d}
