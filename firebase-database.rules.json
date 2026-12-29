@@ -2,8 +2,8 @@
   "rules": {
     "publicSlots": {
       "$date": {
+        ".read": true,
         "$time": {
-          ".read": true,
           ".write": "auth != null && !data.exists() && newData.val() === true"
         }
       }
