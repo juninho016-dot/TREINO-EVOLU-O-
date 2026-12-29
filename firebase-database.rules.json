@@ -1,0 +1,41 @@
+{
+  "rules": {
+    "publicSlots": {
+      "$date": {
+        "$time": {
+          ".read": true,
+          ".write": "auth != null && !data.exists() && newData.val() === true"
+        }
+      }
+    },
+    "privateBookings": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$date": {
+          "$time": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name', 'gender', 'service', 'phone', 'createdAt'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+            },
+            "gender": {
+              ".validate": "newData.val() === 'Feminino' || newData.val() === 'Masculino'"
+            },
+            "service": {
+              ".validate": "newData.val() === 'Fazer a mão' || newData.val() === 'Fazer o pé' || newData.val() === 'Mão e pé'"
+            },
+            "phone": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
