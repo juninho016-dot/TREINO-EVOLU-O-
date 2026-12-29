@@ -41,7 +41,7 @@
 const firebaseConfig={apiKey:"AIzaSyBESpeE799zOInMruGjY5zLaws9-onrmjQ",authDomain:"lc-unhas-e-beleza.firebaseapp.com",databaseURL:"https://lc-unhas-e-beleza-default-rtdb.firebaseio.com",projectId:"lc-unhas-e-beleza",storageBucket:"lc-unhas-e-beleza.firebasestorage.app",messagingSenderId:"106759798211",appId:"1:106759798211:web:750963493770a1fa431176",measurementId:"G-XNVDY8KS2R"};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database();
-let authReady=auth.signInAnonymously().then(()=>true).catch(err=>{console.error(err);toast('Não foi possível conectar. Atualize a página e tente novamente.');return false;});
+let authReady=auth.signInAnonymously().then(()=>{attachWeekListeners();$('bookingNote').textContent='Conectado à agenda compartilhada. Os horários ocupados aparecem em todos os celulares.';return true;}).catch(err=>{console.error('Falha na autenticação Firebase:',err);$('bookingNote').textContent='Sem conexão com a agenda. Confira a internet e recarregue a página.';toast('Não foi possível conectar à agenda.');return false;});
 const hours=['07:00','08:30','10:00','11:30','13:00','14:30','16:00','17:30'];
 const $=id=>document.getElementById(id),days=['Ter','Qua','Qui','Sex','Sáb'];
 const prices={Feminino:{'Fazer a mão':40,'Fazer o pé':40,'Mão e pé':70},Masculino:{'Fazer a mão':35,'Fazer o pé':35,'Mão e pé':60}};
@@ -52,8 +52,8 @@ $('service').onchange=updatePolicy;
 
 function getTuesdayStart(){let now=new Date(),d=new Date(now);d.setHours(0,0,0,0);let back=(d.getDay()-2+7)%7;d.setDate(d.getDate()-back);if(now.getDay()===0||now.getDay()===1||(now.getDay()===6&&now.getHours()>=20))d.setDate(d.getDate()+7);return d}
 let weekStart=getTuesdayStart(),selectedDay=0,selectedTime='',bookings={},cycleStamp='';
-function watchDate(d){const key=dateKey(d);db.ref('publicSlots/'+key).on('value',snap=>{bookings[key]=Object.keys(snap.val()||{});renderSlots()})}
-for(let i=0;i<5;i++)watchDate(dateAt(i));
+let watchedDateRefs=[];
+function attachWeekListeners(){watchedDateRefs.forEach(ref=>ref.off());watchedDateRefs=[];for(let i=0;i<5;i++){const key=dateKey(dateAt(i)),ref=db.ref('publicSlots/'+key);watchedDateRefs.push(ref);ref.on('value',snap=>{bookings[key]=Object.keys(snap.val()||{});renderSlots()},err=>{console.error('Falha ao ler horários:',err);toast('Não foi possível atualizar os horários.')})}}
 function dateAt(i){let d=new Date(weekStart);d.setDate(d.getDate()+i);return d}
 function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dateLabel(d){return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
@@ -64,9 +64,9 @@ function openBooking(){if(!$('name').value.trim()||!$('service').value||!$('phon
 function closeModal(){$('modal').classList.remove('show')}
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
 $('book').onclick=()=>{if(!$('name').value.trim()||!$('service').value||!$('phone').value.trim()){toast('Preencha nome, serviço e WhatsApp.');return}if(!selectedTime){toast('Escolha um dia e um horário disponível.');return}openBooking()};
-$('confirm').onclick=async()=>{const ok=await authReady;if(!ok||!auth.currentUser){toast('Não foi possível conectar ao sistema. Tente novamente.');return}const key=dateKey(dateAt(selectedDay)),slot=selectedTime,uid=auth.currentUser.uid,privateRef=db.ref('privateBookings/'+uid+'/'+key+'/'+slot),slotRef=db.ref('publicSlots/'+key+'/'+slot);const record={name:$('name').value.trim(),gender:$('gender').value,service:$('service').value,phone:$('phone').value.trim(),createdAt:firebase.database.ServerValue.TIMESTAMP};try{await privateRef.set(record);const result=await slotRef.transaction(current=>current===null?true:undefined);if(!result.committed){await privateRef.remove();toast('Esse horário acabou de ser reservado. Escolha outro.');closeModal();return}closeModal();selectedTime='';renderSlots();toast('Solicitação enviada e horário reservado!')}catch(err){console.error(err);try{await privateRef.remove()}catch(e){}toast('Não foi possível concluir. Confira a conexão e tente novamente.')}};
+$('confirm').onclick=async()=>{const ok=await authReady;if(!ok||!auth.currentUser){toast('Não foi possível conectar ao sistema. Tente novamente.');return}const key=dateKey(dateAt(selectedDay)),slot=selectedTime,uid=auth.currentUser.uid,privateRef=db.ref('privateBookings/'+uid+'/'+key+'/'+slot),slotRef=db.ref('publicSlots/'+key+'/'+slot);const record={name:$('name').value.trim(),gender:$('gender').value,service:$('service').value,phone:$('phone').value.trim(),createdAt:firebase.database.ServerValue.TIMESTAMP};try{const privateResult=await privateRef.transaction(current=>current===null?record:undefined);if(!privateResult.committed){toast('Você já tem um registro para esse horário.');closeModal();return}const result=await slotRef.transaction(current=>current===null?true:undefined);if(!result.committed){await privateRef.remove();toast('Esse horário acabou de ser reservado por outra pessoa. Escolha outro.');closeModal();return}closeModal();selectedTime='';renderSlots();toast('Agendamento realizado! O horário já aparece como ocupado em todos os celulares.')}catch(err){console.error('Falha ao reservar horário:',err);try{await privateRef.remove()}catch(cleanupError){console.error('Falha ao limpar reserva incompleta:',cleanupError)}toast('Não foi possível concluir. Confira a conexão e tente novamente.')}};
 $('cancel').onclick=closeModal;$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
-function refreshWeek(){let fresh=getTuesdayStart(),stamp=dateKey(fresh);if(stamp!==cycleStamp){cycleStamp=stamp;weekStart=fresh;selectedDay=0;selectedTime='';render()}}
+function refreshWeek(){let fresh=getTuesdayStart(),stamp=dateKey(fresh);if(stamp!==cycleStamp){cycleStamp=stamp;weekStart=fresh;selectedDay=0;selectedTime='';attachWeekListeners();render()}}
 refreshWeek();render();setInterval(refreshWeek,30000);
 
 let deferredInstallPrompt = null;
