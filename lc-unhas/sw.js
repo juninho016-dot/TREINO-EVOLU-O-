@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lc-unhas-pwa-v2';
+const CACHE_NAME = 'lc-unhas-pwa-v3';
 const APP_FILES = ['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
