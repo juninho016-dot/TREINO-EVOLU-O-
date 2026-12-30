@@ -1,9 +1,10 @@
-const admin = require("firebase-admin");
+const { initializeApp, cert } = require("firebase-admin/app");
+const { getDatabase } = require("firebase-admin/database");
 
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
 
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount),
+const app = initializeApp({
+  credential: cert(serviceAccount),
   databaseURL: "https://lc-unhas-e-beleza-default-rtdb.firebaseio.com",
 });
 
@@ -15,7 +16,7 @@ async function main() {
     day: "2-digit",
   }).format(new Date());
 
-  const ref = admin.database().ref("publicSlots");
+  const ref = getDatabase(app).ref("publicSlots");
   const snapshot = await ref.get();
 
   if (!snapshot.exists()) {
