@@ -36,20 +36,20 @@
 <button class="btn full" id="book">SOLICITAR AGENDAMENTO</button><p class="foot" id="bookingNote">O horário é compartilhado em tempo real. Seus dados pessoais ficam protegidos.</p></section>
 <section class="vip-card" aria-labelledby="vipTitle">
   <div class="vip-top"><h2 id="vipTitle">✦ PLANO VIP</h2><span class="vip-tag">EXCLUSIVO</span></div>
-  <div class="vip-price">R$ 190,00</div>
-  <div class="vip-period">PAGAMENTO ÚNICO • 6 ATENDIMENTOS</div>
+  <div class="vip-price">R$ 0,50</div>
+  <div class="vip-period">VALOR TEMPORÁRIO • TESTE DE PIX</div>
   <div class="vip-divider"></div>
   <div class="vip-credits">6 ATENDIMENTOS</div>
-  <p class="vip-valid">Validade de 4 semanas a partir da confirmação do pagamento pela profissional.</p>
+  <p class="vip-valid">Plano definitivo: 6 atendimentos válidos por 30 dias após a confirmação do pagamento.</p>
   <div class="vip-divider"></div>
-  <p class="vip-copy">O pagamento é feito pelo Pix diretamente à Luciana. Depois de pagar, envie o comprovante para ela confirmar e ativar seu plano.</p>
+  <p class="vip-copy">Estamos testando o recebimento Pix com R$ 0,50. Este pagamento de teste não ativa créditos nem libera agendamentos VIP.</p>
   <p class="vip-copy">O Plano VIP não tem prioridade: todos os clientes utilizam os mesmos horários disponíveis.</p>
   <button class="vip-button" type="button" id="vipInfoButton">PAGAR AGORA — PIX</button>
 </section>
 <div class="modalback" id="pixModal" role="dialog" aria-modal="true" aria-labelledby="pixTitle">
   <div class="modal">
-    <h2 id="pixTitle">Pagar Plano VIP pelo Pix</h2>
-    <p>Transfira exatamente <strong style="color:#f2d990">R$ 190,00</strong> para os dados abaixo. Confira o nome da destinatária no aplicativo do seu banco antes de confirmar.</p>
+    <h2 id="pixTitle">Teste de recebimento Pix</h2>
+    <p>Para este teste, transfira exatamente <strong style="color:#f2d990">R$ 0,50</strong> para os dados abaixo. Confira o nome da destinatária no aplicativo do seu banco antes de confirmar.</p>
     <div style="background:#090909;border:1px solid #806333;border-radius:12px;padding:13px;margin:12px 0">
       <div style="font-size:11px;color:#d8c9a8">DESTINATÁRIA</div>
       <div style="font-weight:800;margin:3px 0 12px">Luciana Bressiano</div>
@@ -58,7 +58,7 @@
     </div>
     <button class="btn full" type="button" id="copyPixKey">COPIAR CHAVE PIX</button>
     <p style="margin-top:12px">Abra o aplicativo do seu banco, escolha Pix, cole a chave e confira se aparece <strong style="color:#f2d990">Luciana Bressiano</strong> antes de pagar.</p>
-    <p style="color:#ffd0e5">Atenção: o plano não é ativado automaticamente. Envie o comprovante à Luciana; ela confirmará o recebimento e liberará os 6 atendimentos por 4 semanas.</p>
+    <p style="color:#ffd0e5">Atenção: este é somente um teste para conferir se o Pix chega à conta da Luciana. Não ativa o plano nem libera créditos VIP.</p>
     <div class="actions"><button type="button" class="btn secondary" id="closePix">Fechar</button><button type="button" class="btn" id="copyPixAmount">COPIAR VALOR</button></div>
   </div>
 </div>
@@ -104,7 +104,7 @@ $('closePix').onclick=closePixModal;
 $('pixModal').onclick=e=>{if(e.target===$('pixModal'))closePixModal()};
 async function copyPixText(value,success){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{const t=document.createElement('textarea');t.value=value;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw new Error('copy indisponível')}toast(success)}catch(err){toast('Não foi possível copiar automaticamente. Selecione e copie o dado na tela.');console.error(err)}}
 $('copyPixKey').onclick=()=>copyPixText('+5516999943251','Chave Pix copiada. Abra o app do seu banco e confira o nome da destinatária.');
-$('copyPixAmount').onclick=()=>copyPixText('190.00','Valor R$ 190,00 copiado.');
+$('copyPixAmount').onclick=()=>copyPixText('0.50','Valor de teste R$ 0,50 copiado.');
 function refreshWeek(){let fresh=getTuesdayStart(),stamp=dateKey(fresh);if(stamp!==cycleStamp){cycleStamp=stamp;weekStart=fresh;selectedDay=0;selectedTime='';attachWeekListeners();render()}}
 refreshWeek();render();setInterval(refreshWeek,30000);
 
