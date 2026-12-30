@@ -30,7 +30,7 @@
   <button type="button" id="installHelp" style="display:block;margin:9px auto 0;background:none;border:0;color:#d8c9a8;text-decoration:underline;font-size:12px">Como instalar no iPhone?</button>
 </div>
 <header class="hero logo-only"><img class="brandmark" src="../agenda-demo/Monograma%20Dourado%20de%20Nail%20Designer.png" alt="Logo LB Unhas e Beleza"></header>
-<section class="section"><h2>Escolha o dia</h2><div class="week" id="week"></div><p class="foot">Agenda de terça a sábado. Cada atendimento dura 1 hora e 30 minutos.</p></section>
+<section class="section"><h2>Escolha o dia</h2><div class="agenda-nav" style="display:flex;gap:8px;margin:10px 0"><button type="button" id="currentWeek" class="btn" style="margin:0;flex:1;padding:10px">SEMANA ATUAL</button><button type="button" id="nextWeek" class="btn secondary" style="margin:0;flex:1;padding:10px">PRÓXIMA SEMANA</button></div><div class="foot" id="releaseNote">A próxima semana é liberada dia a dia, depois do encerramento de cada dia.</div><div class="week" id="week"></div><p class="foot">Agenda de terça a sábado. Cada atendimento dura 1 hora e 30 minutos.</p></section>
 <section class="panel"><div class="panelhead"><h2 id="dayTitle">Horários disponíveis</h2><div class="legend"><span><i class="dot" style="background:#d4a843"></i>Livre</span><span><i class="dot" style="background:#b64c61"></i>Ocupado</span></div></div><div class="slots" id="slots"></div><div class="foot">Atendimento das 7h às 19h. Último horário com início às 17h30.</div></section>
 <section class="panel"><h2 style="font-family:Georgia,serif;color:var(--gold2);font-weight:400">Seus dados</h2><div class="field"><label for="name">Nome completo</label><input id="name" maxlength="60" placeholder="Digite seu nome"></div><div class="field"><label for="gender">Tipo de atendimento</label><select id="gender"><option value="">Selecione feminino ou masculino</option><option value="Feminino">Feminino</option><option value="Masculino">Masculino</option></select></div><div class="field"><label for="service">Serviço desejado</label><select id="service" disabled><option value="">Selecione o serviço</option></select></div><div class="field"><label for="phone">WhatsApp</label><input id="phone" inputmode="tel" placeholder="(00) 00000-0000"></div><div class="field"><label for="paymentMethod">Forma de pagamento no atendimento</label><select id="paymentMethod"><option value="">Selecione como vai pagar</option><option value="Dinheiro na hora">Dinheiro na hora</option><option value="Pix na hora">Pix na hora</option></select></div>
 <button class="btn full" id="book">SOLICITAR AGENDAMENTO</button><p class="foot" id="bookingNote">O horário é compartilhado em tempo real. Seus dados pessoais ficam protegidos.</p></section>
@@ -104,13 +104,22 @@ $('gender').onchange=updateServices;
 $('service').onchange=updatePolicy;
 
 function getTuesdayStart(){let now=new Date(),d=new Date(now);d.setHours(0,0,0,0);let back=(d.getDay()-2+7)%7;d.setDate(d.getDate()-back);if(now.getDay()===0||now.getDay()===1||(now.getDay()===6&&now.getHours()>=20))d.setDate(d.getDate()+7);return d}
-let weekStart=getTuesdayStart(),selectedDay=0,selectedTime='',bookings={},cycleStamp='';
+let baseWeekStart=getTuesdayStart(),weekOffset=0,weekStart=new Date(baseWeekStart),selectedDay=0,selectedTime='',bookings={},cycleStamp='';
 let watchedDateRefs=[];
-function attachWeekListeners(){watchedDateRefs.forEach(ref=>ref.off());watchedDateRefs=[];for(let i=0;i<5;i++){const key=dateKey(dateAt(i)),ref=db.ref('publicSlots/'+key);watchedDateRefs.push(ref);ref.on('value',snap=>{bookings[key]=Object.keys(snap.val()||{});renderSlots()},err=>{console.error('Falha ao ler horários:',err);toast('Não foi possível atualizar os horários.')})}}
-function dateAt(i){let d=new Date(weekStart);d.setDate(d.getDate()+i);return d}
 function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dateAt(i){let d=new Date(weekStart);d.setDate(d.getDate()+i);return d}
 function dateLabel(d){return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
-function renderWeek(){$('week').innerHTML=days.map((n,i)=>'<button class="day '+(i===selectedDay?'active':'')+'" data-day="'+i+'"><small>'+n+'</small><b>'+dateLabel(dateAt(i))+'</b></button>').join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDay=+b.dataset.day;selectedTime='';render()})}
+function nextDayUnlocked(i){const release=new Date(baseWeekStart);release.setDate(release.getDate()+i);release.setHours(18,0,0,0);return Date.now()>=release.getTime()}
+function anyNextDayUnlocked(){return [0,1,2,3,4].some(nextDayUnlocked)}
+function attachWeekListeners(){watchedDateRefs.forEach(ref=>ref.off());watchedDateRefs=[];for(let i=0;i<5;i++){const key=dateKey(dateAt(i)),ref=db.ref('publicSlots/'+key);watchedDateRefs.push(ref);ref.on('value',snap=>{bookings[key]=Object.keys(snap.val()||{});renderSlots()},err=>{console.error('Falha ao ler horários:',err);toast('Não foi possível atualizar os horários.')})}}
+function selectWeek(offset){if(offset===1&&!anyNextDayUnlocked()){toast('A próxima semana será liberada dia a dia, após as 18h.');return}weekOffset=offset;weekStart=new Date(baseWeekStart);weekStart.setDate(weekStart.getDate()+7*weekOffset);selectedTime='';if(weekOffset===1){selectedDay=[0,1,2,3,4].find(nextDayUnlocked)??0}else{selectedDay=0}attachWeekListeners();render()}
+function renderWeek(){
+ $('currentWeek').classList.toggle('secondary',weekOffset!==0);$('nextWeek').classList.toggle('secondary',weekOffset!==1);
+ $('nextWeek').disabled=!anyNextDayUnlocked();$('nextWeek').style.opacity=anyNextDayUnlocked()?'1':'.45';
+ $('releaseNote').textContent=weekOffset===0?'A próxima semana libera cada dia depois das 18h do dia correspondente.':'Cada dia fica disponível depois das 18h do mesmo dia desta semana.';
+ $('week').innerHTML=days.map((n,i)=>{const locked=weekOffset===1&&!nextDayUnlocked(i);return '<button class="day '+(i===selectedDay?'active':'')+'" data-day="'+i+'" '+(locked?'disabled':'')+' style="'+(locked?'opacity:.35;filter:grayscale(1);cursor:not-allowed':'')+'"><small>'+n+'</small><b>'+dateLabel(dateAt(i))+'</b>'+(locked?'<small>LIBERA ÀS 18H</small>':'')+'</button>'}).join('');
+ document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{if(b.disabled)return;selectedDay=+b.dataset.day;selectedTime='';render()});
+}
 function renderSlots(){let d=dateAt(selectedDay),key=dateKey(d),taken=bookings[key]||[];$('dayTitle').textContent=days[selectedDay]+' • '+d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'});$('slots').innerHTML=hours.map(t=>{let busy=taken.includes(t);return '<button class="slot '+(busy?'busy':'')+'" '+(busy?'disabled':'data-time="'+t+'"')+'><strong>'+t+'</strong><span>'+(busy?'Agendado':'Livre • Agendar')+'</span></button>'}).join('');document.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{selectedTime=b.dataset.time;openBooking()})}
 function render(){renderWeek();renderSlots()}
 function openBooking(){if(!$('name').value.trim()||!$('gender').value||!$('service').value||!$('phone').value.trim()||!$('paymentMethod').value){toast('Preencha seus dados e escolha a forma de pagamento.');return}let d=dateAt(selectedDay);$('chosen').textContent=days[selectedDay]+' • '+d.toLocaleDateString('pt-BR')+' às '+selectedTime;$('modal').classList.add('show')}
@@ -139,7 +148,8 @@ function crc16(payload){let crc=0xFFFF;for(let i=0;i<payload.length;i++){crc^=pa
 function makePixPayload(){const gui=pixField('00','br.gov.bcb.pix')+pixField('01','+5516999943251');const merchant=pixField('26',gui);const additional=pixField('62',pixField('05','***'));const base='000201010211'+merchant+'52040000'+'5303986'+'5406190.00'+'5802BR'+pixField('59','LUCIANA BRESSIANO')+pixField('60','MATAO')+additional+'6304';return base+crc16(base)}
 $('pixPayload').value=makePixPayload();
 $('copyPixPayload').onclick=()=>copyPixText($('pixPayload').value,'Pix Copia e Cola copiado. Confira destinatária e valor no banco antes de pagar.');
-function refreshWeek(){let fresh=getTuesdayStart(),stamp=dateKey(fresh);if(stamp!==cycleStamp){cycleStamp=stamp;weekStart=fresh;selectedDay=0;selectedTime='';attachWeekListeners();render()}}
+function refreshWeek(){let fresh=getTuesdayStart(),stamp=dateKey(fresh);if(stamp!==cycleStamp){cycleStamp=stamp;baseWeekStart=fresh;weekOffset=0;weekStart=new Date(fresh);selectedDay=0;selectedTime='';attachWeekListeners()}else if(weekOffset===1&&!anyNextDayUnlocked()){weekOffset=0;weekStart=new Date(baseWeekStart);selectedDay=0;attachWeekListeners()}render()}
+$('currentWeek').onclick=()=>selectWeek(0);$('nextWeek').onclick=()=>selectWeek(1);
 refreshWeek();render();setInterval(refreshWeek,30000);
 
 let deferredInstallPrompt = null;
