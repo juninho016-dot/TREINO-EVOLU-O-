@@ -25,8 +25,8 @@
 <body><main class="wrap">
 <div id="installBox" style="display:none;background:#17130b;border:1px solid #806333;border-radius:14px;padding:13px 15px;margin:0 0 15px;text-align:center">
   <strong style="display:block;color:#f2d990;margin-bottom:5px">Tenha a LC Unhas no seu celular</strong>
-  <span style="display:block;color:#d8c9a8;font-size:12px;margin-bottom:10px">Instale o aplicativo para abrir direto pela tela inicial.</span>
-  <button class="btn" id="installButton" type="button">INSTALAR APLICATIVO</button>
+  <span style="display:block;color:#d8c9a8;font-size:12px;margin-bottom:10px">No iPhone: toque em Compartilhar no Safari e escolha “Adicionar à Tela de Início”. No Android: toque em Instalar aplicativo.</span>
+  <button class="btn" id="installButton" type="button">ADICIONAR À TELA INICIAL</button>
   <button type="button" id="installHelp" style="display:block;margin:9px auto 0;background:none;border:0;color:#d8c9a8;text-decoration:underline;font-size:12px">Como instalar no iPhone?</button>
 </div>
 <header class="hero logo-only"><img class="brandmark" src="https://raw.githubusercontent.com/juninho016-dot/TREINO-EVOLU-O-/main/agenda-demo/Monograma%20Dourado%20de%20Nail%20Designer.png" alt="Logo LC Unhas e Beleza"></header>
@@ -126,6 +126,7 @@ window.addEventListener('beforeinstallprompt', event => {
   installBox.style.display = 'block';
 });
 installButton.onclick = async () => {
+  if (isIos) { toast('No Safari: toque em Compartilhar e depois em Adicionar à Tela de Início.'); return; }
   if (deferredInstallPrompt) {
     deferredInstallPrompt.prompt();
     await deferredInstallPrompt.userChoice;
@@ -137,7 +138,8 @@ installButton.onclick = async () => {
     toast('Abra o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial.');
   }
 };
-installHelp.onclick = () => toast('No iPhone: abra no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início.');
+installHelp.onclick = () => toast('No iPhone: toque em Compartilhar no Safari e escolha Adicionar à Tela de Início.');
+if (isIos && new URLSearchParams(location.search).get('instalar') === 'ios') { installBox.style.display = 'block'; installButton.textContent = 'VER COMO ADICIONAR À TELA INICIAL'; installHelp.style.display = 'none'; }
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (window.__lcSwReloading) return;
