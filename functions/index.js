@@ -22,7 +22,9 @@ const API_VERSION = "v23.0";
 const db = () => getDatabase();
 
 function normalizePhone(value) {
-  return String(value || "").replace(/\\D/g, "");
+  const digits = String(value || "").replace(/\\D/g, "");
+  if (digits.length === 10 || digits.length === 11) return "55" + digits;
+  return digits;
 }
 
 function appointmentDate(dateKey, timeKey) {
@@ -156,6 +158,24 @@ function extractReply(message) {
   return "";
 }
 
+async function resolveTypedReply(sender, answer) {
+  const now = Date.now();
+  const today = localDateKey(new Date(now));
+  const matches = [];
+  for (let day = 0; day <= 1; day++) {
+    const date = addDaysKey(today, day);
+    const snap = await db().ref("adminBookings/" + date).get();
+    for (const [time, booking] of Object.entries(snap.val() || {})) {
+      if (!booking || booking.reminderStatus !== "sent" || booking.bookingStatus === "cancelled") continue;
+      if (normalizePhone(booking.phone) !== normalizePhone(sender)) continue;
+      const at = appointmentDate(date, time).getTime();
+      const minutesUntil = (at - now) / 60000;
+      if (minutesUntil > 0 && minutesUntil <= 240) matches.push("LC|" + answer + "|" + date + "|" + time);
+    }
+  }
+  return matches.length === 1 ? matches[0] : "";
+}
+
 async function handleReply(payload, sender) {
   const parts = String(payload || "").split("|");
   if (parts.length !== 4 || parts[0] !== "LC" || !["SIM", "NAO"].includes(parts[1])) return false;
@@ -228,7 +248,12 @@ exports.whatsappWebhook = onRequest({
       for (const change of (entry.changes || [])) {
         const messages = (change.value && change.value.messages) || [];
         for (const message of messages) {
-          const payload = extractReply(message);
+          let payload = extractReply(message);
+          if (!payload && message.type === "text") {
+            const textReply = String(message.text && message.text.body || "").trim().toLocaleUpperCase("pt-BR");
+            if (textReply === "SIM") payload = await resolveTypedReply(message.from, "SIM");
+            if (textReply === "NÃO" || textReply === "NAO") payload = await resolveTypedReply(message.from, "NAO");
+          }
           if (!payload) continue;
           const accepted = await handleReply(payload, message.from);
           logger.info("Resposta do lembrete processada", { accepted, from: normalizePhone(message.from) });
