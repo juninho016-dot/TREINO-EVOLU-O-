@@ -25,9 +25,9 @@
 <body><main class="wrap">
 <div id="installBox" style="display:none;background:#17130b;border:1px solid #806333;border-radius:14px;padding:13px 15px;margin:0 0 15px;text-align:center">
   <strong style="display:block;color:#f2d990;margin-bottom:5px">Tenha a LB Unhas no seu celular</strong>
-  <span style="display:block;color:#d8c9a8;font-size:12px;margin-bottom:10px">No iPhone: toque em Compartilhar no Safari e escolha “Adicionar à Tela de Início”. No Android: toque em Instalar aplicativo.</span>
-  <button class="btn" id="installButton" type="button">ADICIONAR À TELA INICIAL</button>
-  <button type="button" id="installHelp" style="display:block;margin:9px auto 0;background:none;border:0;color:#d8c9a8;text-decoration:underline;font-size:12px">Como instalar no iPhone?</button>
+  <span style="display:block;color:#d8c9a8;font-size:12px;margin-bottom:10px">Instale o aplicativo no celular para encontrar a agenda rapidinho. iPhone: veja o passo a passo no botão abaixo. Android: toque em instalar e confirme.</span>
+  <button class="btn" id="installButton" type="button">INSTALAR NO CELULAR</button>
+  <button type="button" id="installHelp" style="display:block;margin:9px auto 0;background:none;border:0;color:#d8c9a8;text-decoration:underline;font-size:12px">VER PASSO A PASSO DE INSTALAÇÃO</button>
 </div>
 <header class="hero logo-only"><img class="brandmark" src="../agenda-demo/Monograma%20Dourado%20de%20Nail%20Designer.png" alt="Logo LB Unhas e Beleza"></header>
 <section class="section"><h2>Escolha o dia</h2><div class="agenda-nav" style="display:flex;gap:8px;margin:10px 0"><button type="button" id="currentWeek" class="btn" style="margin:0;flex:1;padding:10px">SEMANA ATUAL</button><button type="button" id="nextWeek" class="btn secondary" style="margin:0;flex:1;padding:10px">PRÓXIMA SEMANA</button></div><div class="foot" id="releaseNote">A próxima semana é liberada dia a dia, depois do encerramento de cada dia.</div><div class="week" id="week"></div><p class="foot">Agenda de terça a sábado. Cada atendimento dura 1 hora e 30 minutos.</p></section>
@@ -52,13 +52,13 @@
     <p>O iPhone não permite que uma página abra essa opção automaticamente. Faça assim no Safari:</p>
     <div style="display:flex;align-items:center;gap:12px;background:#090909;border:1px solid #806333;border-radius:12px;padding:14px;margin:12px 0">
       <div style="font-size:30px">□↑</div>
-      <div><strong style="color:#f2d990">1. Toque em Compartilhar</strong><div style="font-size:12px;color:#d8c9a8">Na barra inferior do Safari.</div></div>
+      <div><strong style="color:#f2d990">1. Toque em Compartilhar</strong><div style="font-size:12px;color:#d8c9a8">Toque no ícone de compartilhar (quadrado com uma seta para cima), na barra do Safari. Se não aparecer, toque nos três pontinhos ou role o menu.</div></div>
     </div>
     <div style="display:flex;align-items:center;gap:12px;background:#090909;border:1px solid #806333;border-radius:12px;padding:14px;margin:12px 0">
       <div style="font-size:26px">＋</div>
-      <div><strong style="color:#f2d990">2. Adicionar à Tela de Início</strong><div style="font-size:12px;color:#d8c9a8">Role o menu se precisar encontrar a opção.</div></div>
+      <div><strong style="color:#f2d990">2. Adicionar à Tela de Início</strong><div style="font-size:12px;color:#d8c9a8">No menu que abrir, escolha “Adicionar à Tela de Início”. Se não aparecer, role para baixo.</div></div>
     </div>
-    <p>Depois toque em <strong style="color:#f2d990">Adicionar</strong>. A logo LB ficará na tela inicial.</p>
+    <p>Confira o nome LB Unhas e toque em <strong style="color:#f2d990">Adicionar</strong>, no alto da tela. O ícone ficará na tela inicial do iPhone.</p>
     <div class="actions"><button type="button" class="btn" id="closeIosInstall">ENTENDI</button></div>
   </div>
 </div>
@@ -94,7 +94,7 @@ const firebaseConfig={apiKey:"AIzaSyBESpeE799zOInMruGjY5zLaws9-onrmjQ",authDomai
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database();
 const hours=['07:00','08:30','10:00','11:30','13:00','14:30','16:00','17:30'];
-const $=id=>document.getElementById(id),days=['Ter','Qua','Qui','Sex'];
+const $=id=>document.getElementById(id),days=['Ter','Qua','Qui','Sex','Sáb'];
 const authReady=auth.signInAnonymously().then(()=>{attachWeekListeners();return true;}).catch(err=>{console.error('Falha na autenticação Firebase:',err);$('bookingNote').textContent='Falha ao conectar ('+(err.code||'erro')+'). Confira a internet e recarregue.';toast('Falha na conexão: '+(err.code||err.message||'erro'));return false;});
 db.ref('.info/connected').on('value',snap=>{if(snap.val()===true){$('bookingNote').textContent='Conectado à agenda compartilhada. Atualizando horários em tempo real.';}else{$('bookingNote').textContent='Conectando à agenda compartilhada…';}});
 const prices={Feminino:{'Fazer a mão':40,'Fazer o pé':40,'Mão e pé':70},Masculino:{'Fazer a mão':35,'Fazer o pé':35,'Mão e pé':60}};
@@ -110,8 +110,8 @@ function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2
 function dateAt(i){let d=new Date(weekStart);d.setDate(d.getDate()+i);return d}
 function dateLabel(d){return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
 function nextDayUnlocked(i){const release=new Date(baseWeekStart);release.setDate(release.getDate()+i);release.setHours(19,0,0,0);return Date.now()>=release.getTime()}
-function anyNextDayUnlocked(){return [0,1,2,3].some(nextDayUnlocked)}
-function attachWeekListeners(){watchedDateRefs.forEach(ref=>ref.off());watchedDateRefs=[];for(let i=0;i<4;i++){const key=dateKey(dateAt(i)),ref=db.ref('publicSlots/'+key);watchedDateRefs.push(ref);ref.on('value',snap=>{bookings[key]=Object.keys(snap.val()||{});renderSlots()},err=>{console.error('Falha ao ler horários:',err);toast('Não foi possível atualizar os horários.')})}}
+function anyNextDayUnlocked(){return [0,1,2,3,4].some(nextDayUnlocked)}
+function attachWeekListeners(){watchedDateRefs.forEach(ref=>ref.off());watchedDateRefs=[];for(let i=0;i<5;i++){const key=dateKey(dateAt(i)),ref=db.ref('publicSlots/'+key);watchedDateRefs.push(ref);ref.on('value',snap=>{bookings[key]=Object.keys(snap.val()||{});renderSlots()},err=>{console.error('Falha ao ler horários:',err);toast('Não foi possível atualizar os horários.')})}}
 function selectWeek(offset){if(offset===1&&!anyNextDayUnlocked()){toast('A próxima semana será liberada dia a dia, após as 19h.');return}weekOffset=offset;weekStart=new Date(baseWeekStart);weekStart.setDate(weekStart.getDate()+7*weekOffset);selectedTime='';if(weekOffset===1){selectedDay=[0,1,2,3].find(nextDayUnlocked)??0}else{selectedDay=0}attachWeekListeners();render()}
 function renderWeek(){
  $('currentWeek').classList.toggle('secondary',weekOffset!==0);$('nextWeek').classList.toggle('secondary',weekOffset!==1);
