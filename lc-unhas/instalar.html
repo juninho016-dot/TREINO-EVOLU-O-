@@ -11,24 +11,37 @@
 :root{color-scheme:dark;--bg:#080808;--panel:#141414;--gold:#d4ad59;--light:#f2d990;--white:#f6f2e9;--muted:#b8ad98;--line:#66512d}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#30230d 0,transparent 48%),var(--bg);color:var(--white);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
 main{width:min(100% - 28px,620px);margin:0 auto;padding:26px 0 38px}.brand{border:1px solid var(--gold);border-radius:18px;background:#000;overflow:hidden;text-align:center}.brand img{display:block;width:100%;max-height:280px;object-fit:contain}.eyebrow{text-align:center;color:var(--gold);font-size:11px;letter-spacing:.24em;font-weight:800;margin:24px 0 8px}h1{text-align:center;font:400 clamp(29px,7vw,42px)/1.12 Georgia,serif;color:var(--light);margin:0 0 12px}.intro{text-align:center;color:var(--muted);max-width:470px;margin:0 auto 22px;font-size:14px}.cta{display:block;width:100%;padding:16px 18px;border:0;border-radius:12px;background:linear-gradient(135deg,#f6df9a,#d4a843 58%,#a87925);color:#171006;text-align:center;text-decoration:none;font-weight:900;letter-spacing:.045em;box-shadow:0 8px 26px #c49a4225}.hint{text-align:center;color:var(--muted);font-size:12px;margin:11px 0 22px}.card{background:linear-gradient(145deg,#171717,#101010);border:1px solid var(--line);border-radius:15px;padding:17px;margin-top:13px}.card h2{font:400 21px Georgia,serif;color:var(--light);margin:0 0 9px}.card p{font-size:13px;color:var(--muted);margin:5px 0}.step{display:flex;gap:11px;align-items:flex-start;margin:12px 0}.num{flex:0 0 26px;height:26px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--light);font-size:12px;font-weight:800}.step strong{display:block;color:var(--white);font-size:13px}.step span{display:block;color:var(--muted);font-size:12px;margin-top:2px}.vip{border-color:#8c6c32}.vip strong{color:var(--light)}footer{text-align:center;color:#8e8575;font-size:11px;margin-top:22px}
-</style>
+.choice-title{text-align:center;color:var(--gold);font-size:11px;letter-spacing:.18em;font-weight:850;margin:22px 0 12px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice{min-width:0;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#1b1b1b,#101010);color:var(--white);padding:17px 8px;text-align:center}.choice[aria-pressed="true"]{border:2px solid var(--gold);background:linear-gradient(145deg,#29200f,#12100b);box-shadow:0 0 0 2px #d4ad5922}.choice-icon{display:block;font-size:25px;color:var(--light);margin-bottom:5px}.choice strong{display:block;color:var(--light);font-size:13px;letter-spacing:.06em}.choice small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.guide{background:linear-gradient(145deg,#171717,#101010);border:1px solid var(--line);border-radius:15px;padding:17px;margin-top:14px}.guide h2{font:400 21px Georgia,serif;color:var(--light);margin:0 0 9px}.guide[hidden]{display:none}.guide .cta{margin-top:16px}.guide .step{margin:14px 0}</style>
 </head>
 <body><main>
 <header class="brand"><img src="https://raw.githubusercontent.com/juninho016-dot/TREINO-EVOLU-O-/main/agenda-demo/Monograma%20Dourado%20de%20Nail%20Designer.png" alt="LC Unhas e Beleza"></header>
 <div class="eyebrow">SEU CUIDADO COMEÇA AQUI</div>
 <h1>LC Unhas e Beleza</h1>
 <p class="intro">Agende seu atendimento e conheça o Plano VIP. Acesse pelo Android ou iPhone e adicione o aplicativo à tela inicial do seu celular.</p>
-<a class="cta" href="./index.html">ACESSAR AGENDA E INSTALAR APP</a>
-<p class="hint">Um único link para todos os celulares. Não precisa procurar na loja de aplicativos.</p>
-<section class="card"><h2>Android</h2>
-<div class="step"><b class="num">1</b><div><strong>Toque em “Acessar agenda e instalar app”.</strong><span>Abra a página no Google Chrome.</span></div></div>
-<div class="step"><b class="num">2</b><div><strong>Escolha “Instalar aplicativo”.</strong><span>Se a opção não aparecer, toque no menu ⋮ do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”.</span></div></div>
-</section>
-<section class="card"><h2>iPhone</h2>
-<div class="step"><b class="num">1</b><div><strong>Abra a agenda no Safari.</strong><span>Se o link abrir em outro aplicativo, escolha abrir no Safari.</span></div></div>
-<div class="step"><b class="num">2</b><div><strong>Toque em Compartilhar.</strong><span>É o ícone de um quadrado com uma seta para cima.</span></div></div>
-<div class="step"><b class="num">3</b><div><strong>Escolha “Adicionar à Tela de Início”.</strong><span>Toque em Adicionar. O ícone da LC ficará junto dos seus aplicativos.</span></div></div>
-</section>
+<div class="choice-title">COMO VOCÊ QUER INSTALAR?</div>
+<div class="choices" role="group" aria-label="Escolha seu celular">
+<button class="choice" type="button" data-platform="android"><span class="choice-icon">🤖</span><strong>ANDROID</strong><small>Samsung, Motorola, Xiaomi e outros</small></button>
+<button class="choice" type="button" data-platform="ios"><span class="choice-icon"></span><strong>IPHONE / iOS</strong><small>iPhone e iPad</small></button>
+</div>
+<section class="guide" id="androidGuide" hidden><h2>Instalar no Android</h2>
+<div class="step"><b class="num">1</b><div><strong>Toque no botão abaixo para abrir a agenda.</strong><span>Se possível, use o Google Chrome.</span></div></div>
+<div class="step"><b class="num">2</b><div><strong>Toque em “Instalar aplicativo”.</strong><span>Se não aparecer, abra os três pontinhos ⋮ do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”.</span></div></div>
+<div class="step"><b class="num">3</b><div><strong>Confirme em “Instalar”.</strong><span>O ícone LC Unhas e Beleza aparecerá junto dos seus aplicativos.</span></div></div>
+<a class="cta" href="./index.html">ABRIR AGENDA E INSTALAR</a></section>
+<section class="guide" id="iosGuide" hidden><h2>Adicionar no iPhone / iOS</h2>
+<div class="step"><b class="num">1</b><div><strong>Abra esta página no Safari.</strong><span>No iPhone, a instalação pela tela inicial deve ser feita pelo Safari.</span></div></div>
+<div class="step"><b class="num">2</b><div><strong>Toque no botão Compartilhar.</strong><span>É o quadrado com uma seta para cima, na barra do Safari.</span></div></div>
+<div class="step"><b class="num">3</b><div><strong>Toque em “Adicionar à Tela de Início”.</strong><span>Se necessário, role as opções para encontrar essa opção.</span></div></div>
+<div class="step"><b class="num">4</b><div><strong>Confirme tocando em “Adicionar”.</strong><span>Pronto! A logo LC Unhas e Beleza ficará na tela inicial do iPhone.</span></div></div>
+<a class="cta" href="./index.html">ABRIR AGENDA NO SAFARI</a></section>
+<p class="hint">Depois de instalar, abra pelo ícone da LC Unhas e Beleza na tela inicial.</p>
 <section class="card vip"><h2>✦ Conheça o Plano VIP</h2><p><strong>R$ 190,00 • 6 atendimentos • validade de 30 dias</strong></p><p>Dentro da agenda, role a página até o Plano VIP para consultar as informações e a forma de pagamento.</p></section>
 <footer>LC UNHAS E BELEZA • AGENDA ONLINE</footer>
-</main></body></html>
+</main><script>
+document.querySelectorAll('[data-platform]').forEach(button=>button.addEventListener('click',()=>{
+ const platform=button.dataset.platform;
+ document.querySelectorAll('[data-platform]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ document.getElementById('androidGuide').hidden=platform!=='android';
+ document.getElementById('iosGuide').hidden=platform!=='ios';
+}));
+</script></body></html>
