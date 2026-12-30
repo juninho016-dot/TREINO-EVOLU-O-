@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Painel LC Unhas e Beleza — Prévia</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--card:#171513;--gold:#d8b568;--muted:#b7ad9a;--line:#594629;--pink:#ff75b8;--green:#74d6a0;--orange:#f1c36c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f8f2e8;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1050px;margin:auto;padding:20px 14px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}.brand{color:var(--gold);font:26px Georgia,serif}.sub{color:var(--muted);font-size:12px}.preview{border:1px solid #a37e3c;color:#f3d99b;border-radius:30px;padding:6px 11px;font-size:11px;letter-spacing:.08em}.notice{margin:16px 0;background:#211b10;border:1px solid #806333;border-radius:12px;padding:12px;color:#f3d99b;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.stat,.panel{background:linear-gradient(145deg,#1c1a17,#111);border:1px solid var(--line);border-radius:15px;padding:15px}.stat small{display:block;color:var(--muted)}.stat b{display:block;font-size:25px;color:var(--gold);margin-top:5px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{background:#211d17;border:1px solid var(--line);color:#f6dfaa;padding:10px 14px;border-radius:10px}.tab.active{background:var(--gold);color:#17120a;font-weight:800}.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.panel h2{font:22px Georgia,serif;color:var(--gold);margin:0 0 12px}.rowitem{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #393126}.rowitem:first-of-type{border-top:0}.name{font-weight:750}.meta{font-size:12px;color:var(--muted);margin-top:3px}.pill{display:inline-block;padding:5px 9px;border-radius:30px;font-size:11px;font-weight:800;white-space:nowrap}.paid{background:#173b2a;color:#9ce8b9}.pending{background:#45351a;color:#ffdc94}.vip{background:#49243a;color:#ffb6da}.muted{color:var(--muted)}.renew{margin-top:10px;padding:12px;border:1px solid #74445d;border-radius:12px;background:#21151d}.renew b{color:#ffacd2}.foot{color:var(--muted);font-size:12px;margin-top:18px}.amount{font-weight:800;color:var(--gold)}@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.rowitem{align-items:flex-start}.pill{white-space:normal;text-align:center}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div><div class="brand">LC Unhas e Beleza</div><div class="sub">Painel de controle • Visão da profissional</div></div><span class="preview">PRÉVIA — DADOS FICTÍCIOS</span></header>
+<div class="notice"><b>Esta é uma demonstração visual.</b> Os nomes, valores e reservas abaixo são exemplos. Nenhum pagamento é real e os controles ainda não estão conectados ao Firebase, ao Pix ou ao WhatsApp.</div>
+<section class="stats">
+<div class="stat"><small>Agendamentos de hoje</small><b>5</b></div>
+<div class="stat"><small>Pagamentos confirmados</small><b>3</b></div>
+<div class="stat"><small>Aguardando pagamento</small><b>2</b></div>
+<div class="stat"><small>Planos VIP ativos</small><b>8</b></div>
+</section>
+<nav class="tabs"><span class="tab active">Visão geral</span><span class="tab">Agenda normal</span><span class="tab">Planos VIP</span><span class="tab">Recebimentos</span></nav>
+<div class="grid">
+<section class="panel"><h2>Agenda normal</h2>
+<div class="rowitem"><div><div class="name">Mariana Costa</div><div class="meta">Hoje • 09:00 • Mão e pé</div><div class="meta">WhatsApp: (16) 9XXXX-0001</div></div><span class="pill paid">PAGO — PIX</span></div>
+<div class="rowitem"><div><div class="name">Ana Souza</div><div class="meta">Hoje • 10:30 • Fazer a mão</div><div class="meta">Pagamento combinado na hora</div></div><span class="pill pending">AGENDADO</span></div>
+<div class="rowitem"><div><div class="name">Carla Mendes</div><div class="meta">Hoje • 14:00 • Fazer o pé</div><div class="meta">Pagamento recebido presencialmente</div></div><span class="pill paid">PAGO — DINHEIRO</span></div>
+<div class="rowitem"><div><div class="name">Juliana Alves</div><div class="meta">Hoje • 16:00 • Mão e pé</div><div class="meta">Pagamento combinado na hora</div></div><span class="pill pending">AGENDADO</span></div>
+</section>
+<section class="panel"><h2>Planos VIP</h2>
+<div class="rowitem"><div><div class="name">Fernanda Lima</div><div class="meta">6 créditos • 4 disponíveis</div><div class="meta">Validade até 18/01/2027</div></div><span class="pill vip">VIP ATIVO</span></div>
+<div class="rowitem"><div><div class="name">Paula Ribeiro</div><div class="meta">6 créditos • 1 disponível</div><div class="meta">Validade até 30/12/2026</div></div><span class="pill paid">PAGO</span></div>
+<div class="renew"><b>Renovação próxima</b><div class="meta">Prévia: lembrete de renovação um dia antes do vencimento, com link de pagamento quando a integração estiver ativa.</div></div>
+<p class="foot">Plano VIP: R$ 190 • 6 atendimentos • validade de 4 semanas após a ativação do pagamento confirmado.</p>
+</section></div>
+<section class="panel" style="margin-top:14px"><h2>Resumo de recebimentos</h2>
+<div class="rowitem"><span>Pix confirmado</span><span class="amount">R$ 230,00</span></div>
+<div class="rowitem"><span>Dinheiro recebido</span><span class="amount">R$ 40,00</span></div>
+<div class="rowitem"><span>Agendamentos aguardando pagamento</span><span class="muted">Não contabilizados como recebidos</span></div>
+</section>
+<p class="foot">Próxima etapa técnica: autenticação exclusiva da Luciana, painel ligado aos dados reais com regras de acesso seguras, cobrança VIP por Pix com confirmação automática e integração oficial do WhatsApp. Agendamentos normais continuam permitidos sem pagamento antecipado.</p>
+</main></body></html>
