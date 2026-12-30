@@ -14,7 +14,7 @@
         "$date": {
           "$time": {
             ".write": "auth != null && auth.uid === $uid",
-            ".validate": "newData.hasChildren(['name', 'gender', 'service', 'phone', 'createdAt'])",
+            ".validate": "newData.hasChildren(['name', 'gender', 'service', 'phone', 'paymentMethod', 'createdAt'])",
             "name": {
               ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
             },
@@ -26,6 +26,9 @@
             },
             "phone": {
               ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+            },
+            "paymentMethod": {
+              ".validate": "newData.val() === 'Dinheiro na hora' || newData.val() === 'Pix na hora'"
             },
             "createdAt": {
               ".validate": "newData.isNumber()"
