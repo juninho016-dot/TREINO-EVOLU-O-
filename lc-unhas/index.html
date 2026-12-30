@@ -94,7 +94,7 @@ const firebaseConfig={apiKey:"AIzaSyBESpeE799zOInMruGjY5zLaws9-onrmjQ",authDomai
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database();
 const hours=['07:00','08:30','10:00','11:30','13:00','14:30','16:00','17:30'];
-const $=id=>document.getElementById(id),days=['Ter','Qua','Qui','Sex','Sáb'];
+const $=id=>document.getElementById(id),days=['Ter','Qua','Qui','Sex'];
 const authReady=auth.signInAnonymously().then(()=>{attachWeekListeners();return true;}).catch(err=>{console.error('Falha na autenticação Firebase:',err);$('bookingNote').textContent='Falha ao conectar ('+(err.code||'erro')+'). Confira a internet e recarregue.';toast('Falha na conexão: '+(err.code||err.message||'erro'));return false;});
 db.ref('.info/connected').on('value',snap=>{if(snap.val()===true){$('bookingNote').textContent='Conectado à agenda compartilhada. Atualizando horários em tempo real.';}else{$('bookingNote').textContent='Conectando à agenda compartilhada…';}});
 const prices={Feminino:{'Fazer a mão':40,'Fazer o pé':40,'Mão e pé':70},Masculino:{'Fazer a mão':35,'Fazer o pé':35,'Mão e pé':60}};
@@ -110,9 +110,9 @@ function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2
 function dateAt(i){let d=new Date(weekStart);d.setDate(d.getDate()+i);return d}
 function dateLabel(d){return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
 function nextDayUnlocked(i){const release=new Date(baseWeekStart);release.setDate(release.getDate()+i);release.setHours(19,0,0,0);return Date.now()>=release.getTime()}
-function anyNextDayUnlocked(){return [0,1,2,3,4].some(nextDayUnlocked)}
-function attachWeekListeners(){watchedDateRefs.forEach(ref=>ref.off());watchedDateRefs=[];for(let i=0;i<5;i++){const key=dateKey(dateAt(i)),ref=db.ref('publicSlots/'+key);watchedDateRefs.push(ref);ref.on('value',snap=>{bookings[key]=Object.keys(snap.val()||{});renderSlots()},err=>{console.error('Falha ao ler horários:',err);toast('Não foi possível atualizar os horários.')})}}
-function selectWeek(offset){if(offset===1&&!anyNextDayUnlocked()){toast('A próxima semana será liberada dia a dia, após as 19h.');return}weekOffset=offset;weekStart=new Date(baseWeekStart);weekStart.setDate(weekStart.getDate()+7*weekOffset);selectedTime='';if(weekOffset===1){selectedDay=[0,1,2,3,4].find(nextDayUnlocked)??0}else{selectedDay=0}attachWeekListeners();render()}
+function anyNextDayUnlocked(){return [0,1,2,3].some(nextDayUnlocked)}
+function attachWeekListeners(){watchedDateRefs.forEach(ref=>ref.off());watchedDateRefs=[];for(let i=0;i<4;i++){const key=dateKey(dateAt(i)),ref=db.ref('publicSlots/'+key);watchedDateRefs.push(ref);ref.on('value',snap=>{bookings[key]=Object.keys(snap.val()||{});renderSlots()},err=>{console.error('Falha ao ler horários:',err);toast('Não foi possível atualizar os horários.')})}}
+function selectWeek(offset){if(offset===1&&!anyNextDayUnlocked()){toast('A próxima semana será liberada dia a dia, após as 19h.');return}weekOffset=offset;weekStart=new Date(baseWeekStart);weekStart.setDate(weekStart.getDate()+7*weekOffset);selectedTime='';if(weekOffset===1){selectedDay=[0,1,2,3].find(nextDayUnlocked)??0}else{selectedDay=0}attachWeekListeners();render()}
 function renderWeek(){
  $('currentWeek').classList.toggle('secondary',weekOffset!==0);$('nextWeek').classList.toggle('secondary',weekOffset!==1);
  $('nextWeek').disabled=!anyNextDayUnlocked();$('nextWeek').style.opacity=anyNextDayUnlocked()?'1':'.45';
