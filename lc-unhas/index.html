@@ -44,7 +44,7 @@
   <div class="vip-divider"></div>
   <p class="vip-copy">Estamos testando o recebimento Pix com R$ 0,50. Este pagamento de teste não ativa créditos nem libera agendamentos VIP.</p>
   <p class="vip-copy">O Plano VIP não tem prioridade: todos os clientes utilizam os mesmos horários disponíveis.</p>
-  <button class="vip-button" type="button" id="vipInfoButton">PAGAR AGORA — PIX</button>
+  <button class="vip-button" type="button" id="vipInfoButton" onclick="document.getElementById('pixModal').classList.add('show')">PAGAR AGORA — PIX</button>
 </section>
 <div class="modalback" id="pixModal" role="dialog" aria-modal="true" aria-labelledby="pixTitle">
   <div class="modal">
@@ -99,7 +99,7 @@ $('confirm').onclick=async()=>{const ok=await authReady;if(!ok||!auth.currentUse
 
 $('cancel').onclick=closeModal;$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
 function closePixModal(){$('pixModal').classList.remove('show')}
-$('vipInfoButton').onclick=()=>{$('pixModal').classList.add('show')};
+$('vipInfoButton').addEventListener('click',()=>{$('pixModal').classList.add('show')});
 $('closePix').onclick=closePixModal;
 $('pixModal').onclick=e=>{if(e.target===$('pixModal'))closePixModal()};
 async function copyPixText(value,success){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{const t=document.createElement('textarea');t.value=value;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw new Error('copy indisponível')}toast(success)}catch(err){toast('Não foi possível copiar automaticamente. Selecione e copie o dado na tela.');console.error(err)}}
