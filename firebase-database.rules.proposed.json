@@ -1,0 +1,124 @@
+{
+  "rules": {
+    "publicSlots": {
+      "$date": {
+        ".read": true,
+        "$time": {
+          ".write": "auth != null && ((!data.exists() && newData.val() === true && root.child('privateBookings').child(auth.uid).child($date).child($time).exists()) || (!newData.exists() && data.val() === true && root.child('privateBookings').child(auth.uid).child($date).child($time).exists() && !root.child('adminBookings').child($date).child($time).exists()))"
+        }
+      }
+    },
+    "privateBookings": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$date": {
+          "$time": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name', 'gender', 'service', 'phone', 'paymentMethod', 'createdAt'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+            },
+            "gender": {
+              ".validate": "newData.val() === 'Feminino' || newData.val() === 'Masculino'"
+            },
+            "service": {
+              ".validate": "newData.val() === 'Fazer a mão' || newData.val() === 'Fazer o pé' || newData.val() === 'Mão e pé'"
+            },
+            "phone": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+            },
+            "paymentMethod": {
+              ".validate": "newData.val() === 'Dinheiro na hora' || newData.val() === 'Pix na hora'"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "adminBookings": {
+      ".read": "auth != null && auth.token.phone_number === '+5516999943251'",
+      "$date": {
+        "$time": {
+          ".write": "auth != null && (auth.token.phone_number === '+5516999943251' || (!data.exists() && newData.child('ownerUid').val() === auth.uid && newData.child('paymentStatus').val() === 'pending' && root.child('publicSlots').child($date).child($time).val() === true))",
+          ".validate": "newData.hasChildren(['name', 'phone', 'service', 'gender', 'paymentMethod', 'paymentStatus', 'createdAt', 'ownerUid'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+          },
+          "phone": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+          },
+          "service": {
+            ".validate": "newData.val() === 'Fazer a mão' || newData.val() === 'Fazer o pé' || newData.val() === 'Mão e pé'"
+          },
+          "gender": {
+            ".validate": "newData.val() === 'Feminino' || newData.val() === 'Masculino'"
+          },
+          "paymentMethod": {
+            ".validate": "newData.val() === 'Dinheiro na hora' || newData.val() === 'Pix na hora'"
+          },
+          "paymentStatus": {
+            ".validate": "newData.val() === 'pending' || newData.val() === 'paid'"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "ownerUid": {
+            ".validate": "newData.isString() && newData.val().length > 0"
+          },
+          "paidAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "vipCustomers": {
+      ".read": "auth != null && auth.token.phone_number === '+5516999943251'",
+      ".write": "auth != null && auth.token.phone_number === '+5516999943251'"
+    },
+    "vipRequests": {
+      ".read": "auth != null && auth.token.phone_number === '+5516999943251'",
+      "$requestId": {
+        ".write": "auth != null && (auth.token.phone_number === '+5516999943251' || (!data.exists() && newData.child('paymentStatus').val() === 'pending'))",
+        ".validate": "newData.hasChildren(['name', 'phone', 'paymentStatus', 'amount', 'totalCredits', 'credits', 'validityDays', 'createdAt']) && newData.child('amount').val() === 190 && newData.child('totalCredits').val() === 6 && newData.child('credits').val() === 6 && newData.child('validityDays').val() === 30",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 1 && newData.val().length <= 80"
+        },
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 20"
+        },
+        "paymentStatus": {
+          ".validate": "newData.val() === 'pending' || newData.val() === 'paid'"
+        },
+        "amount": {
+          ".validate": "newData.val() === 190"
+        },
+        "totalCredits": {
+          ".validate": "newData.val() === 6"
+        },
+        "credits": {
+          ".validate": "newData.val() === 6"
+        },
+        "validityDays": {
+          ".validate": "newData.val() === 30"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "paidAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
