@@ -120,7 +120,10 @@ function renderVipAdmin(){
  });
  active.forEach(r=>{
   const credits=Number(r.credits||0),exp=r.expiresAt?new Date(r.expiresAt).toLocaleDateString('pt-BR'):'Aguardando ativação';
-  html.push('<article class="vip-card-admin"><div class="vip-name">'+escapeHtml(r.name||'Cliente VIP')+' <span class="type-tag vip">✦ VIP</span></div><div class="vip-meta">WhatsApp: '+escapeHtml(r.phone||r.phoneKey||r.phoneNumber||'')+'<br>Pagamento: <span class="pay-paid">PAGO CONCLUÍDO</span><br>Créditos restantes: <span class="credit-green">'+credits+' / 6</span><br>Validade até: '+escapeHtml(exp)+'</div><div class="vip-actions">'+(credits>0?'<button class="vip-action" data-credit="'+escapeHtml(r.phone||r.phoneKey||r.phoneNumber||'')+'">DESCONTAR 1 CRÉDITO</button>':'<span class="pay-pending">CRÉDITOS ESGOTADOS</span>')+'</div></article>');
+  const history=Object.values(r.creditHistory||{}).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,6);
+  const historyHtml=history.length?'<div class="vip-meta" style="margin-top:9px"><b>Últimos descontos:</b><br>'+history.map(h=>escapeHtml(new Date(h.at||Date.now()).toLocaleString('pt-BR'))+' • -1 crédito • restam '+escapeHtml(h.remaining)).join('<br>')+'</div>':'';
+  const renewal='https://wa.me/5516999943251?text='+encodeURIComponent('Olá, Luciana! '+(r.name||'')+' está com os 6 créditos do Plano VIP esgotados e deseja renovar o pacote.');
+  html.push('<article class="vip-card-admin"><div class="vip-name">'+escapeHtml(r.name||'Cliente VIP')+' <span class="type-tag vip">✦ VIP</span></div><div class="vip-meta">WhatsApp: '+escapeHtml(r.phone||r.phoneKey||r.phoneNumber||'')+'<br>Pagamento: <span class="pay-paid">PAGO CONCLUÍDO</span><br>Créditos restantes: <span class="credit-green">'+credits+' / 6</span><br>Validade até: '+escapeHtml(exp)+'</div>'+historyHtml+'<div class="vip-actions">'+(credits>0?'<button class="vip-action" data-credit="'+escapeHtml(r.phone||r.phoneKey||r.phoneNumber||'')+'">DESCONTAR 1 CRÉDITO</button>':'<span class="pay-pending">CRÉDITOS ESGOTADOS</span><a class="vip-action" target="_blank" rel="noopener" href="'+renewal+'">AVISAR RENOVAÇÃO NO WHATSAPP</a>')+'</div></article>');
  });
  root.innerHTML=html.length?html.join(''):'<div class="agenda-empty">Nenhum pedido ou cliente VIP cadastrado ainda.</div>';
  document.querySelectorAll('[data-vippay]').forEach(btn=>btn.onclick=async()=>{
