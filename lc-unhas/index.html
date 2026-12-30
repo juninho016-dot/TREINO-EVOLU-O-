@@ -68,6 +68,13 @@
 (function(){
   const box=document.getElementById('week'),current=document.getElementById('currentWeek'),next=document.getElementById('nextWeek');
   if(!box||!current||!next)return;
+  window.addEventListener('error',function(event){
+    if(!/firebase/i.test(String(event.message||'')))return;
+    const note=document.getElementById('bookingNote');
+    const slots=document.getElementById('slots');
+    if(note)note.textContent='Não foi possível carregar a conexão segura da agenda. Verifique a internet e atualize a página.';
+    if(slots)slots.innerHTML='<div class="foot" style="grid-column:1/-1">Os horários não puderam ser carregados agora. Tente atualizar a página.</div>';
+  });
   const names=['Ter','Qua','Qui','Sex','Sáb'];let offset=0,chosen=0;
   function tuesday(){const now=new Date(),d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()-2+7)%7));if(now.getDay()===0||now.getDay()===1||(now.getDay()===6&&now.getHours()>=20))d.setDate(d.getDate()+7);return d}
   const base=tuesday();
