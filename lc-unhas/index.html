@@ -111,8 +111,19 @@ installButton.onclick = async () => {
 };
 installHelp.onclick = () => toast('No iPhone: abra no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início.');
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (window.__lcSwReloading) return;
+    window.__lcSwReloading = true;
+    window.location.reload();
+  });
+  window.addEventListener('load', async () => {
+    try {
+      const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+      await registration.update();
+      setInterval(() => registration.update().catch(() => {}), 60000);
+    } catch (error) {
+      console.warn('Não foi possível verificar atualização do aplicativo:', error);
+    }
   });
 }
 </script></body></html>
