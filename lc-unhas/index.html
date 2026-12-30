@@ -133,15 +133,15 @@ let watchedDateRefs=[];
 function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dateAt(i){let d=new Date(weekStart);d.setDate(d.getDate()+i);return d}
 function dateLabel(d){return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
-function nextDayUnlocked(i){const release=new Date(baseWeekStart);release.setDate(release.getDate()+i);release.setHours(19,0,0,0);return Date.now()>=release.getTime()}
-function anyNextDayUnlocked(){return [0,1,2,3,4].some(nextDayUnlocked)}
+function nextDayUnlocked(i){return true}
+function anyNextDayUnlocked(){return true}
 function attachWeekListeners(){watchedDateRefs.forEach(ref=>ref.off());watchedDateRefs=[];for(let i=0;i<5;i++){const key=dateKey(dateAt(i)),ref=db.ref('publicSlots/'+key);watchedDateRefs.push(ref);ref.on('value',snap=>{bookings[key]=Object.keys(snap.val()||{});renderSlots()},err=>{console.error('Falha ao ler horários:',err);toast('Não foi possível atualizar os horários.')})}}
-function selectWeek(offset){if(offset===1&&!anyNextDayUnlocked()){toast('A próxima semana será liberada dia a dia, após as 19h.');return}weekOffset=offset;weekStart=new Date(baseWeekStart);weekStart.setDate(weekStart.getDate()+7*weekOffset);selectedTime='';if(weekOffset===1){selectedDay=[0,1,2,3].find(nextDayUnlocked)??0}else{selectedDay=0}attachWeekListeners();render()}
+function selectWeek(offset){if(offset===1&&!anyNextDayUnlocked()){toast('A próxima semana será liberada dia a dia, após as 19h.');return}weekOffset=offset;weekStart=new Date(baseWeekStart);weekStart.setDate(weekStart.getDate()+7*weekOffset);selectedTime='';selectedDay=0attachWeekListeners();render()}
 function renderWeek(){
  $('currentWeek').classList.toggle('secondary',weekOffset!==0);$('nextWeek').classList.toggle('secondary',weekOffset!==1);
  $('nextWeek').disabled=!anyNextDayUnlocked();$('nextWeek').style.opacity=anyNextDayUnlocked()?'1':'.45';
- $('releaseNote').textContent=weekOffset===0?'A próxima semana libera cada dia depois das 19h do dia correspondente.':'Cada dia fica disponível depois das 19h do mesmo dia desta semana.';
- $('week').innerHTML=days.map((n,i)=>{const locked=weekOffset===1&&!nextDayUnlocked(i);return '<button class="day '+(i===selectedDay?'active':'')+'" data-day="'+i+'" '+(locked?'disabled':'')+' style="'+(locked?'opacity:.35;filter:grayscale(1);cursor:not-allowed':'')+'"><small>'+n+'</small><b>'+dateLabel(dateAt(i))+'</b>'+(locked?'<small>LIBERA ÀS 18H</small>':'')+'</button>'}).join('');
+ $('releaseNote').textContent=weekOffset===0?'A próxima semana está liberada para visualização e agendamento.':'Todos os dias da próxima semana estão liberados para agendamento.';
+ $('week').innerHTML=days.map((n,i)=>'<button class="day '+(i===selectedDay?'active':'')+'" data-day="'+i+'"><small>'+n+'</small><b>'+dateLabel(dateAt(i))+'</b></button>').join('');
  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{if(b.disabled)return;selectedDay=+b.dataset.day;selectedTime='';render()});
 }
 function renderSlots(){let d=dateAt(selectedDay),key=dateKey(d),taken=bookings[key]||[];$('dayTitle').textContent=days[selectedDay]+' • '+d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'});$('slots').innerHTML=hours.map(t=>{let busy=taken.includes(t);return '<button class="slot '+(busy?'busy':'')+'" '+(busy?'disabled':'data-time="'+t+'"')+'><strong>'+t+'</strong><span>'+(busy?'Agendado':'Livre • Agendar')+'</span></button>'}).join('');document.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{selectedTime=b.dataset.time;openBooking()})}
