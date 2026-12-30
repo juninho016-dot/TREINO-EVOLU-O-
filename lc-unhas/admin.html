@@ -126,8 +126,13 @@ function renderVipAdmin(){
   const id=btn.dataset.vippay,r=vipRequests[id];if(!r)return;
   if(!confirm('Você conferiu o Pix de '+(r.name||'esta cliente')+' no banco e confirmou o recebimento de R$ 190,00?'))return;
   const phoneKey=normalizePhone(r.phone);if(!phoneKey){alert('WhatsApp inválido no cadastro.');return}
-  const now=Date.now(),vip={name:r.name,phone:r.phone,active:true,paymentStatus:'paid',amount:190,credits:6,totalCredits:6,createdAt:now,activatedAt:now,expiresAt:now+30*24*60*60*1000,creditHistory:{}};
-  try{await db.ref('vipCustomers/'+phoneKey).set(vip);await db.ref('vipRequests/'+id).update({paymentStatus:'paid',paidAt:now});}
+  const now=Date.now();
+  try{
+   const existingSnap=await db.ref('vipCustomers/'+phoneKey).once('value'),existing=existingSnap.val();
+   if(existing&&existing.active&&Number(existing.expiresAt)>now){alert('Esta cliente já tem um plano VIP ativo. Para proteger os créditos atuais, não vou substituir o pacote.');return}
+   const vip={name:r.name,phone:r.phone,active:true,paymentStatus:'paid',amount:190,credits:6,totalCredits:6,createdAt:now,activatedAt:now,expiresAt:now+30*24*60*60*1000,creditHistory:{}};
+   await db.ref('vipCustomers/'+phoneKey).set(vip);await db.ref('vipRequests/'+id).update({paymentStatus:'paid',paidAt:now});
+  }
   catch(e){alert('Não foi possível ativar o VIP. Confira as regras do Firebase. '+(e.code||e.message));}
  });
  document.querySelectorAll('[data-credit]').forEach(btn=>btn.onclick=async()=>{
