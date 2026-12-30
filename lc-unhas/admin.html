@@ -27,12 +27,10 @@
 <div class="agenda-head"><div><div class="eyebrow">AGENDA DA SEMANA</div><h2 id="agendaWeekLabel">Terça a sábado</h2><div class="muted" style="font-size:12px">Veja todos os horários, inclusive os marcados com vários dias de antecedência.</div></div><div class="agenda-tools"><button id="prevWeek" type="button">← Semana anterior</button><button id="nextWeek" type="button">Próxima semana →</button></div></div>
 <div class="week-tabs"><button class="week-tab active" data-day="0">TER<small>—</small></button><button class="week-tab" data-day="1">QUA<small>—</small></button><button class="week-tab" data-day="2">QUI<small>—</small></button><button class="week-tab" data-day="3">SEX<small>—</small></button><button class="week-tab" data-day="4">SÁB<small>—</small></button></div>
 <div class="agenda-day-title"><h3 id="agendaDayTitle">Terça-feira</h3><span class="status-tag" id="agendaCount">Aguardando conexão</span></div>
+<div class="agenda-day-title"><h3>Pagamentos pendentes</h3></div>
 <div class="agenda-list" id="agendaList"><div class="agenda-empty">Carregando os agendamentos deste dia…</div></div>
-<div class="agenda-tools" style="margin-top:12px">
-<button id="showPending" type="button" class="filter-active">PENDENTES</button>
-<button id="showPaid" type="button">PAGOS CONCLUÍDOS</button>
-</div>
-<div class="agenda-list" id="paidAgendaList" style="margin-top:10px"></div>
+<div class="agenda-day-title"><h3>Pagos concluídos</h3></div>
+<div class="agenda-list" id="paidAgendaList"></div>
 <section style="margin-top:28px">
  <div class="eyebrow">CONTROLE VIP</div><h2 class="section-title" style="margin-top:5px">Pedidos e clientes VIP</h2>
  <div class="muted" style="font-size:12px;margin-bottom:10px">Confira nome e WhatsApp, confirme o Pix e gerencie os seis créditos.</div>
@@ -99,10 +97,8 @@ function renderAgenda(){
  const key=dateKey(agendaDate(agendaFilter)),entries=Object.entries(agendaRecords[key]||{}).sort((a,b)=>a[0].localeCompare(b[0]));
  const pending=entries.filter(([,r])=>r.paymentStatus!=='paid'),paid=entries.filter(([,r])=>r.paymentStatus==='paid');
  $('agendaCount').textContent=pending.length+' pendente'+(pending.length===1?'':'s')+' • '+paid.length+' concluído'+(paid.length===1?'':'s');
- const visible=showPaid?paid:pending;
- $('agendaList').innerHTML=visible.length?visible.map(([time,r])=>appointmentCard(key,time,r)).join(''):'<div class="agenda-empty">'+(showPaid?'Nenhum pagamento concluído neste dia.':'Nenhum pagamento pendente neste dia.')+'</div>';
- $('paidAgendaList').innerHTML='';
- $('showPending').classList.toggle('filter-active',!showPaid);$('showPaid').classList.toggle('filter-active',showPaid);
+ $('agendaList').innerHTML=pending.length?pending.map(([time,r])=>appointmentCard(key,time,r)).join(''):'<div class="agenda-empty">Nenhum pagamento pendente neste dia.</div>';
+ $('paidAgendaList').innerHTML=paid.length?paid.map(([time,r])=>appointmentCard(key,time,r)).join(''):'<div class="agenda-empty">Nenhum pagamento concluído neste dia.</div>';
  document.querySelectorAll('[data-pay]').forEach(btn=>btn.onclick=async()=>{
   const [date,time]=btn.dataset.pay.split('|');
   if(!confirm('Confirma que o pagamento foi recebido e conferido no banco ou em dinheiro?'))return;
@@ -121,9 +117,9 @@ function renderVipAdmin(){
  active.forEach(r=>{
   const credits=Number(r.credits||0),exp=r.expiresAt?new Date(r.expiresAt).toLocaleDateString('pt-BR'):'Aguardando ativação';
   const history=Object.values(r.creditHistory||{}).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,6);
-  const historyHtml=history.length?'<div class="vip-meta" style="margin-top:9px"><b>Últimos descontos:</b><br>'+history.map(h=>escapeHtml(new Date(h.at||Date.now()).toLocaleString('pt-BR'))+' • -1 crédito • restam '+escapeHtml(h.remaining)).join('<br>')+'</div>':'';
+  const historyHtml=history.length?'<div class="vip-meta" style="margin-top:9px"><b>Últimos descontos:</b><br>'+history.map(h=>escapeHtml(new Date(h.at||Date.now()).toLocaleString('pt-BR'))+' • -'+escapeHtml(Math.abs(Number(h.delta||1)))+' crédito(s) • restam '+escapeHtml(h.remaining)).join('<br>')+'</div>':'';
   const renewal='https://wa.me/5516999943251?text='+encodeURIComponent('Olá, Luciana! '+(r.name||'')+' está com os 6 créditos do Plano VIP esgotados e deseja renovar o pacote.');
-  html.push('<article class="vip-card-admin"><div class="vip-name">'+escapeHtml(r.name||'Cliente VIP')+' <span class="type-tag vip">✦ VIP</span></div><div class="vip-meta">WhatsApp: '+escapeHtml(r.phone||r.phoneKey||r.phoneNumber||'')+'<br>Pagamento: <span class="pay-paid">PAGO CONCLUÍDO</span><br>Créditos restantes: <span class="credit-green">'+credits+' / 6</span><br>Validade até: '+escapeHtml(exp)+'</div>'+historyHtml+'<div class="vip-actions">'+(credits>0?'<button class="vip-action" data-credit="'+escapeHtml(r.phone||r.phoneKey||r.phoneNumber||'')+'">DESCONTAR 1 CRÉDITO</button>':'<span class="pay-pending">CRÉDITOS ESGOTADOS</span><a class="vip-action" target="_blank" rel="noopener" href="'+renewal+'">AVISAR RENOVAÇÃO NO WHATSAPP</a>')+'</div></article>');
+  html.push('<article class="vip-card-admin"><div class="vip-name">'+escapeHtml(r.name||'Cliente VIP')+' <span class="type-tag vip">✦ VIP</span></div><div class="vip-meta">WhatsApp: '+escapeHtml(r.phone||r.phoneKey||r.phoneNumber||'')+'<br>Pagamento: <span class="pay-paid">PAGO CONCLUÍDO</span><br>Créditos restantes: <span class="credit-green">'+credits+' / 6</span><br>Validade até: '+escapeHtml(exp)+'</div>'+historyHtml+'<div class="vip-actions">'+(credits>0?'<button class="vip-action" data-credit="'+escapeHtml(r.phone||r.phoneKey||r.phoneNumber||'')+'" data-cost="1">DESCONTAR 1 CRÉDITO</button>':'<span class="pay-pending">CRÉDITOS ESGOTADOS</span>')+(credits>=2?'<button class="vip-action" data-credit="'+escapeHtml(r.phone||r.phoneKey||r.phoneNumber||'')+'" data-cost="2">DESCONTAR 2 (MÃO E PÉ)</button>':'')+(credits===0?'<a class="vip-action" target="_blank" rel="noopener" href="'+renewal+'">AVISAR RENOVAÇÃO NO WHATSAPP</a>':'')+'</div></article>');
  });
  root.innerHTML=html.length?html.join(''):'<div class="agenda-empty">Nenhum pedido ou cliente VIP cadastrado ainda.</div>';
  document.querySelectorAll('[data-vippay]').forEach(btn=>btn.onclick=async()=>{
@@ -136,21 +132,22 @@ function renderVipAdmin(){
  });
  document.querySelectorAll('[data-credit]').forEach(btn=>btn.onclick=async()=>{
   const key=normalizePhone(btn.dataset.credit);if(!key)return;
+  const cost=Number(btn.dataset.cost||1);
   const ref=db.ref('vipCustomers/'+key);
   try{
-   const snap=await ref.once('value'),v=snap.val();if(!v||Number(v.credits)<=0){alert('Este pacote não tem créditos disponíveis.');return}
-   if(!confirm('Confirma descontar 1 crédito de '+v.name+'? Faça isso somente depois de concluir um serviço.'))return;
-   const result=await ref.child('credits').transaction(n=>Number(n)>0?Number(n)-1:undefined);
-   if(!result.committed){alert('Não foi possível descontar o crédito.');return}
-   await ref.child('creditHistory').push({delta:-1,at:Date.now(),remaining:result.snapshot.val()});
+   const snap=await ref.once('value'),v=snap.val();if(!v||Number(v.credits)<cost){alert('Créditos insuficientes para este atendimento.');return}
+   const label=cost===2?'2 créditos (mão e pé)':'1 crédito';
+   if(!confirm('Confirma descontar '+label+' de '+v.name+'? Faça isso somente depois de concluir o atendimento.'))return;
+   const result=await ref.child('credits').transaction(n=>Number(n)>=cost?Number(n)-cost:undefined);
+   if(!result.committed){alert('Não foi possível descontar os créditos.');return}
+   await ref.child('creditHistory').push({delta:-cost,at:Date.now(),remaining:result.snapshot.val()});
   }catch(e){alert('Erro ao descontar crédito: '+(e.code||e.message));}
  });
 }
 document.querySelectorAll('[data-day]').forEach(btn=>btn.onclick=()=>{agendaFilter=Number(btn.dataset.day);renderAgenda()});
 $('prevWeek').onclick=()=>{agendaWeek.setDate(agendaWeek.getDate()-7);startAdminAgenda();renderAgenda()};
 $('nextWeek').onclick=()=>{agendaWeek.setDate(agendaWeek.getDate()+7);startAdminAgenda();renderAgenda()};
-$('showPending').onclick=()=>{showPaid=false;renderAgenda()};
-$('showPaid').onclick=()=>{showPaid=true;renderAgenda()};
+
 renderAgenda();
 document.querySelectorAll('[data-module]').forEach(el=>el.onclick=()=>{$('dashboard').classList.add('hidden');$('moduleView').classList.remove('hidden');$('moduleTitle').textContent=el.dataset.module;$('moduleText').textContent='Esta área está sendo preparada. A agenda, pagamentos e controle VIP ficam disponíveis diretamente no painel principal.'});
 $('back').onclick=()=>{$('moduleView').classList.add('hidden');$('dashboard').classList.remove('hidden')};
