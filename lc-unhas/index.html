@@ -46,6 +46,22 @@
   <p class="vip-copy">O Plano VIP não tem prioridade: todos os clientes utilizam os mesmos horários disponíveis.</p>
   <button class="vip-button" type="button" id="vipInfoButton" onclick="document.getElementById('pixModal').classList.add('show')">PAGAR AGORA — PIX</button>
 </section>
+<div class="modalback" id="iosInstallModal" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+  <div class="modal">
+    <h2 id="iosInstallTitle">Adicionar LC Unhas à Tela de Início</h2>
+    <p>O iPhone não permite que uma página abra essa opção automaticamente. Faça assim no Safari:</p>
+    <div style="display:flex;align-items:center;gap:12px;background:#090909;border:1px solid #806333;border-radius:12px;padding:14px;margin:12px 0">
+      <div style="font-size:30px">□↑</div>
+      <div><strong style="color:#f2d990">1. Toque em Compartilhar</strong><div style="font-size:12px;color:#d8c9a8">Na barra inferior do Safari.</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;background:#090909;border:1px solid #806333;border-radius:12px;padding:14px;margin:12px 0">
+      <div style="font-size:26px">＋</div>
+      <div><strong style="color:#f2d990">2. Adicionar à Tela de Início</strong><div style="font-size:12px;color:#d8c9a8">Role o menu se precisar encontrar a opção.</div></div>
+    </div>
+    <p>Depois toque em <strong style="color:#f2d990">Adicionar</strong>. A logo LB ficará na tela inicial.</p>
+    <div class="actions"><button type="button" class="btn" id="closeIosInstall">ENTENDI</button></div>
+  </div>
+</div>
 <div class="modalback" id="pixModal" role="dialog" aria-modal="true" aria-labelledby="pixTitle">
   <div class="modal">
     <h2 id="pixTitle">Pagamento do Plano VIP</h2>
@@ -125,20 +141,22 @@ window.addEventListener('beforeinstallprompt', event => {
   deferredInstallPrompt = event;
   installBox.style.display = 'block';
 });
+function showIosInstallGuide(){ $('iosInstallModal').classList.add('show'); }
+function closeIosInstallGuide(){ $('iosInstallModal').classList.remove('show'); }
+$('closeIosInstall').onclick = closeIosInstallGuide;
+$('iosInstallModal').onclick = e => { if(e.target === $('iosInstallModal')) closeIosInstallGuide(); };
 installButton.onclick = async () => {
-  if (isIos) { toast('No Safari: toque em Compartilhar e depois em Adicionar à Tela de Início.'); return; }
+  if (isIos) { showIosInstallGuide(); return; }
   if (deferredInstallPrompt) {
     deferredInstallPrompt.prompt();
     await deferredInstallPrompt.userChoice;
     deferredInstallPrompt = null;
     installBox.style.display = 'none';
-  } else if (isIos) {
-    toast('No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.');
   } else {
     toast('Abra o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial.');
   }
 };
-installHelp.onclick = () => toast('No iPhone: toque em Compartilhar no Safari e escolha Adicionar à Tela de Início.');
+installHelp.onclick = () => { if(isIos) showIosInstallGuide(); else toast('Abra o menu do navegador e escolha Instalar aplicativo.'); };
 if (isIos && new URLSearchParams(location.search).get('instalar') === 'ios') { installBox.style.display = 'block'; installButton.textContent = 'VER COMO ADICIONAR À TELA INICIAL'; installHelp.style.display = 'none'; }
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
