@@ -36,31 +36,31 @@
 <button class="btn full" id="book">SOLICITAR AGENDAMENTO</button><p class="foot" id="bookingNote">O horário é compartilhado em tempo real. Seus dados pessoais ficam protegidos.</p></section>
 <section class="vip-card" aria-labelledby="vipTitle">
   <div class="vip-top"><h2 id="vipTitle">✦ PLANO VIP</h2><span class="vip-tag">EXCLUSIVO</span></div>
-  <div class="vip-price">R$ 0,50</div>
-  <div class="vip-period">VALOR TEMPORÁRIO • TESTE DE PIX</div>
+  <div class="vip-price">R$ 190,00</div>
+  <div class="vip-period">PLANO MENSAL • 30 DIAS</div>
   <div class="vip-divider"></div>
   <div class="vip-credits">6 ATENDIMENTOS</div>
-  <p class="vip-valid">Plano definitivo: 6 atendimentos válidos por 30 dias após a confirmação do pagamento.</p>
+  <p class="vip-valid">6 atendimentos válidos por 30 dias após a confirmação do pagamento.</p>
   <div class="vip-divider"></div>
-  <p class="vip-copy">Estamos testando o recebimento Pix com R$ 0,50. Este pagamento de teste não ativa créditos nem libera agendamentos VIP.</p>
+  <p class="vip-copy">Plano VIP: R$ 190,00 por 6 atendimentos, válidos por 30 dias após a confirmação do pagamento. A liberação dos créditos ainda depende de confirmação manual do recebimento.</p>
   <p class="vip-copy">O Plano VIP não tem prioridade: todos os clientes utilizam os mesmos horários disponíveis.</p>
   <button class="vip-button" type="button" id="vipInfoButton" onclick="document.getElementById('pixModal').classList.add('show')">PAGAR AGORA — PIX</button>
 </section>
 <div class="modalback" id="pixModal" role="dialog" aria-modal="true" aria-labelledby="pixTitle">
   <div class="modal">
-    <h2 id="pixTitle">Teste de recebimento Pix</h2>
-    <p>Para este teste, transfira exatamente <strong style="color:#f2d990">R$ 0,50</strong> para os dados abaixo. Confira o nome da destinatária no aplicativo do seu banco antes de confirmar.</p>
+    <h2 id="pixTitle">Pagamento do Plano VIP</h2>
+    <p>Para adquirir o Plano VIP, transfira exatamente <strong style="color:#f2d990">R$ 190,00</strong> para os dados abaixo. Confira o nome da destinatária no aplicativo do seu banco antes de confirmar.</p>
     <div style="background:#090909;border:1px solid #806333;border-radius:12px;padding:13px;margin:12px 0">
       <div style="font-size:11px;color:#d8c9a8">DESTINATÁRIA</div>
       <div style="font-weight:800;margin:3px 0 12px">Luciana Bressiano</div>
       <div style="font-size:11px;color:#d8c9a8">CHAVE PIX (CELULAR)</div>
       <div id="pixKeyText" style="font-weight:800;font-size:19px;letter-spacing:.03em;margin-top:4px">016 99994-3251</div>
     </div>
-    <div style="font-size:11px;color:#d8c9a8;margin:12px 0 5px">PIX PRONTO • VALOR FIXO R$ 0,50</div>
+    <div style="font-size:11px;color:#d8c9a8;margin:12px 0 5px">PIX PRONTO • VALOR FIXO R$ 190,00</div>
      <textarea id="pixPayload" readonly rows="5" style="width:100%;box-sizing:border-box;background:#090909;color:#fff;border:1px solid #806333;border-radius:10px;padding:10px;font-size:12px;word-break:break-all"></textarea>
      <button class="btn full" type="button" id="copyPixPayload">COPIAR PIX PRONTO</button>
-     <p style="margin-top:12px">No aplicativo do banco, escolha Pix e use a opção <strong style="color:#f2d990">Pix Copia e Cola</strong>. Confira se aparece Luciana Bressiano e R$ 0,50 antes de confirmar.</p>
-     <p style="color:#ffd0e5">Teste manual: o código solicita R$ 0,50 para a chave Pix informada. Não confirma o recebimento nem ativa créditos VIP automaticamente.</p>
+     <p style="margin-top:12px">No aplicativo do banco, escolha Pix e use a opção <strong style="color:#f2d990">Pix Copia e Cola</strong>. Confira se aparece Luciana Bressiano e R$ 190,00 antes de confirmar.</p>
+     <p style="color:#ffd0e5">Após pagar, a cliente deve aguardar a confirmação do recebimento pela profissional. O site ainda não confirma pagamentos nem libera créditos VIP automaticamente.</p>
     <div class="actions"><button type="button" class="btn secondary" id="closePix">Fechar</button></div>
   </div>
 </div>
@@ -107,7 +107,7 @@ $('pixModal').onclick=e=>{if(e.target===$('pixModal'))closePixModal()};
 async function copyPixText(value,success){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{const t=document.createElement('textarea');t.value=value;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw new Error('copy indisponível')}toast(success)}catch(err){toast('Não foi possível copiar automaticamente. Selecione e copie o dado na tela.');console.error(err)}}
 function pixField(id,value){const v=String(value);return String(id).padStart(2,'0')+String(v.length).padStart(2,'0')+v}
 function crc16(payload){let crc=0xFFFF;for(let i=0;i<payload.length;i++){crc^=payload.charCodeAt(i)<<8;for(let j=0;j<8;j++){crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);crc&=0xFFFF}}return crc.toString(16).toUpperCase().padStart(4,'0')}
-function makePixPayload(){const gui=pixField('00','br.gov.bcb.pix')+pixField('01','+5516999943251');const merchant=pixField('26',gui);const additional=pixField('62',pixField('05','***'));const base='000201010211'+merchant+'52040000'+'5303986'+'54040.50'+'5802BR'+pixField('59','LUCIANA BRESSIANO')+pixField('60','MATAO')+additional+'6304';return base+crc16(base)}
+function makePixPayload(){const gui=pixField('00','br.gov.bcb.pix')+pixField('01','+5516999943251');const merchant=pixField('26',gui);const additional=pixField('62',pixField('05','***'));const base='000201010211'+merchant+'52040000'+'5303986'+'5406190.00'+'5802BR'+pixField('59','LUCIANA BRESSIANO')+pixField('60','MATAO')+additional+'6304';return base+crc16(base)}
 $('pixPayload').value=makePixPayload();
 $('copyPixPayload').onclick=()=>copyPixText($('pixPayload').value,'Pix Copia e Cola copiado. Confira destinatária e valor no banco antes de pagar.');
 function refreshWeek(){let fresh=getTuesdayStart(),stamp=dateKey(fresh);if(stamp!==cycleStamp){cycleStamp=stamp;weekStart=fresh;selectedDay=0;selectedTime='';attachWeekListeners();render()}}
