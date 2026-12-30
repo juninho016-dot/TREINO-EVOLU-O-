@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909"><meta name="color-scheme" content="dark">
+<title>Painel Administrativo | LC Unhas e Beleza</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--card:#171717;--card2:#202020;--line:#343434;--gold:#c9a45d;--gold2:#ead29a;--ink:#f5f5f5;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1080px;margin:auto;padding:20px 15px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 17px;background:#141414;border:1px solid var(--line);border-radius:16px}.brand{font:24px Georgia,serif;letter-spacing:.08em}.sub{color:var(--gold);font-size:10px;letter-spacing:.18em;font-weight:800}.pill{border:1px solid #66532f;color:var(--gold2);border-radius:99px;padding:6px 10px;font-size:11px}.hero{margin:25px 2px 18px}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.14em}.hero h1{font:400 30px Georgia,serif;margin:5px 0}.muted{color:var(--muted)}.card{background:linear-gradient(145deg,#1c1c1c,#131313);border:1px solid var(--line);border-radius:15px;padding:17px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.metric{min-height:125px;display:flex;flex-direction:column;justify-content:space-between}.metric .num{font:32px Georgia,serif;color:#fff}.metric .label{color:#bbb;font-size:13px}.metric .go{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.08em}.section-title{font:21px Georgia,serif;margin:25px 2px 12px;color:var(--gold2)}.modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.module{display:flex;align-items:center;gap:12px;min-height:74px;text-align:left;color:var(--ink);background:#191919;border:1px solid var(--line);border-radius:13px;padding:14px;cursor:pointer}.module b{display:block;font-size:14px}.module small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.ico{width:38px;height:38px;border-radius:10px;background:#29251e;color:var(--gold);display:grid;place-items:center;font-size:19px;flex:none}.notice{border:1px solid #66532f;background:#211d15;border-radius:12px;padding:13px;color:#e8d7b3;font-size:12px;margin-top:15px}.login{max-width:460px;margin:34px auto}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;color:var(--gold2);font-weight:700}.field input{width:100%;background:#090909;border:1px solid #66532f;border-radius:10px;padding:13px;color:#fff;font:inherit}.btn{width:100%;border:0;border-radius:10px;padding:13px;background:linear-gradient(145deg,#ead29a,#c9a45d);color:#17130b;font-weight:850;cursor:pointer;margin-top:8px}.btn.secondary{background:#252525;color:#ead29a;border:1px solid #66532f}.hidden{display:none!important}.status{font-size:12px;color:#d7c7a5;margin-top:10px;min-height:18px}.listrow{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.listrow:last-child{border:0}.tag{font-size:11px;color:var(--gold2);border:1px solid #66532f;border-radius:99px;padding:4px 8px}.footer{text-align:center;color:#777;font-size:11px;margin-top:28px}@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.modules{grid-template-columns:repeat(3,minmax(0,1fr))}.wrap{padding-top:28px}}@media(max-width:360px){.brand{font-size:20px}.grid{gap:8px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div><div class="brand">LC UNHAS</div><div class="sub">UNHAS E BELEZA</div></div><span class="pill">ÁREA PROFISSIONAL</span></header>
+<section id="loginView" class="login card">
+ <div class="eyebrow">ACESSO SEGURO</div><h1 style="font:400 26px Georgia,serif;margin:6px 0">Entrar no painel</h1>
+ <p class="muted" style="font-size:13px">Acesso da profissional por número de celular e código enviado por SMS. Não precisa de e-mail.</p>
+ <div class="field"><label for="phone">CELULAR DA LUCIANA</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+55 16 99999-9999"></div>
+ <div id="recaptcha-container"></div>
+ <button class="btn" id="sendCode">ENVIAR CÓDIGO POR SMS</button>
+ <div id="codeArea" class="hidden"><div class="field"><label for="code">CÓDIGO RECEBIDO</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Digite o código de 6 dígitos"></div><button class="btn" id="verifyCode">CONFIRMAR ACESSO</button></div>
+ <div id="loginStatus" class="status" role="status"></div>
+ <div class="notice">O login por SMS precisa ser habilitado no Firebase Authentication. Depois do primeiro acesso, vamos autorizar somente a conta da Luciana nas regras do banco.</div>
+</section>
+<section id="dashboard" class="hidden">
+ <div class="hero"><div class="eyebrow">PAINEL ADMINISTRATIVO</div><h1>Olá, Luciana.</h1><div class="muted">Resumo da sua agenda e do seu negócio.</div></div>
+ <div class="grid">
+  <button class="card metric" data-module="Agendamentos de hoje"><span class="label">Agendamentos hoje</span><span class="num">—</span><span class="go">ABRIR AGENDA →</span></button>
+  <button class="card metric" data-module="Clientes normais"><span class="label">Clientes normais</span><span class="num">—</span><span class="go">VER CLIENTES →</span></button>
+  <button class="card metric" data-module="Clientes VIP"><span class="label">Clientes VIP</span><span class="num">—</span><span class="go">VER CLIENTES VIP →</span></button>
+  <button class="card metric" data-module="Financeiro"><span class="label">Recebido no mês</span><span class="num">—</span><span class="go">VER FINANCEIRO →</span></button>
+ </div>
+ <h2 class="section-title">Gerenciamento</h2>
+ <div class="modules">
+  <button class="module" data-module="Agendamentos"><span class="ico">▦</span><span><b>Agendamentos</b><small>Data, horário, serviço e situação</small></span></button>
+  <button class="module" data-module="Clientes normais"><span class="ico">♙</span><span><b>Clientes normais</b><small>Cadastro e histórico de visitas</small></span></button>
+  <button class="module" data-module="Clientes VIP"><span class="ico">♛</span><span><b>Clientes VIP</b><small>Compras, créditos e validade</small></span></button>
+  <button class="module" data-module="Financeiro"><span class="ico">R$</span><span><b>Financeiro</b><small>Pagamentos e recebimentos</small></span></button>
+  <button class="module" data-module="WhatsApp"><span class="ico">◉</span><span><b>WhatsApp</b><small>Lembretes e comunicação</small></span></button>
+  <button class="module" data-module="Relatórios"><span class="ico">▤</span><span><b>Relatórios</b><small>Resumo diário e mensal</small></span></button>
+ </div>
+ <div class="notice" id="setupNotice">A estrutura visual está pronta. A leitura dos dados reais será ativada depois de configurar a autorização administrativa no Firebase; os números não serão inventados nem expostos publicamente.</div>
+ <button class="btn secondary" id="signOut">SAIR DO PAINEL</button>
+</section>
+<section id="moduleView" class="hidden card" style="margin-top:22px">
+ <button id="back" class="btn secondary" style="width:auto;margin:0 0 15px">← VOLTAR AO PAINEL</button>
+ <div class="eyebrow">GERENCIAMENTO</div><h1 id="moduleTitle" style="font:400 25px Georgia,serif"></h1>
+ <p class="muted" id="moduleText" style="font-size:13px">Esta área será conectada aos dados protegidos do Firebase na próxima etapa.</p>
+</section>
+<div class="footer">LC UNHAS E BELEZA • PAINEL ADMINISTRATIVO</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyBESpeE799zOInMruGjY5zLaws9-onrmjQ",authDomain:"lc-unhas-e-beleza.firebaseapp.com",databaseURL:"https://lc-unhas-e-beleza-default-rtdb.firebaseio.com",projectId:"lc-unhas-e-beleza",storageBucket:"lc-unhas-e-beleza.firebasestorage.app",messagingSenderId:"106759798211",appId:"1:106759798211:web:750963493770a1fa431176",measurementId:"G-XNVDY8KS2R"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();let confirmation=null,recaptcha=null;
+const $=id=>document.getElementById(id);
+function status(message){$('loginStatus').textContent=message}
+function showDashboard(){ $('loginView').classList.add('hidden');$('dashboard').classList.remove('hidden');$('moduleView').classList.add('hidden'); }
+auth.onAuthStateChanged(user=>{if(user){showDashboard()}else{$('dashboard').classList.add('hidden');$('loginView').classList.remove('hidden')}});
+$('sendCode').onclick=async()=>{const phone=$('phone').value.trim();if(!/^\+[1-9]\d{7,14}$/.test(phone)){status('Digite o número com código do país. Exemplo: +5516999999999');return}
+ try{if(!recaptcha)recaptcha=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal'});await recaptcha.render();confirmation=await auth.signInWithPhoneNumber(phone,recaptcha);$('codeArea').classList.remove('hidden');status('Código enviado por SMS. Confira o celular da Luciana.')}
+ catch(e){status('Não foi possível enviar o SMS: '+(e.code||e.message));if(recaptcha){try{recaptcha.clear()}catch(_){}recaptcha=null}}
+};
+$('verifyCode').onclick=async()=>{const code=$('code').value.trim();if(!confirmation||!/^\d{6}$/.test(code)){status('Digite o código de 6 dígitos recebido por SMS.');return}try{await confirmation.confirm(code);status('Acesso autenticado.')}catch(e){status('Código não confirmado: '+(e.code||e.message))}};
+document.querySelectorAll('[data-module]').forEach(el=>el.onclick=()=>{$('dashboard').classList.add('hidden');$('moduleView').classList.remove('hidden');$('moduleTitle').textContent=el.dataset.module;$('moduleText').textContent='A tela de '+el.dataset.module+' será ligada aos registros reais e protegidos do Firebase na próxima etapa.'});
+$('back').onclick=()=>{$('moduleView').classList.add('hidden');$('dashboard').classList.remove('hidden')};
+$('signOut').onclick=()=>auth.signOut();
+</script>
+</body></html>
