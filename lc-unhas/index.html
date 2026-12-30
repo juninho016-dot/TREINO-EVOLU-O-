@@ -62,9 +62,6 @@ db.ref('.info/connected').on('value',snap=>{if(snap.val()===true){$('bookingNote
 const prices={Feminino:{'Fazer a mão':40,'Fazer o pé':40,'Mão e pé':70},Masculino:{'Fazer a mão':35,'Fazer o pé':35,'Mão e pé':60}};
 function updateServices(){const gender=$('gender').value,service=$('service');service.replaceChildren(new Option('Selecione o serviço',''));service.disabled=!prices[gender];if(prices[gender]){Object.entries(prices[gender]).forEach(([name,price])=>service.add(new Option(name+' — R$ '+price.toFixed(2).replace('.',','),name)))}updatePolicy()}
 function updatePolicy(){}
-const PIX_KEY='16999943251';
-async function copyPixKey(){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(PIX_KEY)}else{const input=document.createElement('textarea');input.value=PIX_KEY;input.style.position='fixed';input.style.opacity='0';document.body.appendChild(input);input.select();document.execCommand('copy');input.remove()}toast('Chave Pix copiada. Confira o titular antes de pagar.')}catch(err){toast('Não foi possível copiar. Use a chave 16999943251.')}}
-function updatePaymentInfo(){const gender=$('gender').value,service=$('service').value,price=prices[gender]&&service?prices[gender][service]:null;$('servicePriceInfo').textContent=price===null?'Selecione o serviço para consultar o valor.':'Valor do atendimento: R$ '+price.toFixed(2).replace('.',',')+'. Pagamento no dia.'}
 $('gender').onchange=updateServices;
 $('service').onchange=updatePolicy;
 
