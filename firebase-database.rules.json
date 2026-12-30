@@ -69,13 +69,54 @@
           },
           "$other": {
             ".validate": false
+          },
+          "paymentStatus": {
+            ".validate": "newData.val() === 'pending' || newData.val() === 'paid'"
+          },
+          "paidAt": {
+            ".validate": "newData.isNumber()"
           }
         }
-      }
+      },
+      ".write": "auth != null && (auth.token.phone_number === '+5516999943251' || (!data.exists() && newData.child('ownerUid').val() === auth.uid && root.child('publicSlots').child($date).child($time).val() === true))"
     },
     "vipCustomers": {
       ".read": "auth != null && auth.token.phone_number === '+5516999943251'",
       ".write": "auth != null && auth.token.phone_number === '+5516999943251'"
+    },
+    "vipRequests": {
+      ".read": "auth != null && auth.token.phone_number === '+5516999943251'",
+      "$requestId": {
+        ".write": "auth != null && !data.exists() && newData.hasChildren(['name','phone','paymentStatus','amount','totalCredits','credits','validityDays','createdAt'])",
+        ".validate": "newData.child('paymentStatus').val() === 'pending' && newData.child('amount').val() === 190 && newData.child('totalCredits').val() === 6 && newData.child('credits').val() === 6 && newData.child('validityDays').val() === 30",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 1 && newData.val().length <= 80"
+        },
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 20"
+        },
+        "paymentStatus": {
+          ".validate": "newData.val() === 'pending'"
+        },
+        "amount": {
+          ".validate": "newData.val() === 190"
+        },
+        "totalCredits": {
+          ".validate": "newData.val() === 6"
+        },
+        "credits": {
+          ".validate": "newData.val() === 6"
+        },
+        "validityDays": {
+          ".validate": "newData.val() === 30"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }
