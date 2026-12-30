@@ -1,0 +1,27 @@
+name: Limpeza automática da agenda
+
+on:
+  schedule:
+    # 03:00 no horário de São Paulo (UTC-3)
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar Firebase Admin
+        run: npm install firebase-admin
+      - name: Limpar horários antigos
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node scripts/cleanup-old-slots.js
