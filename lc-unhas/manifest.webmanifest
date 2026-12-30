@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "LB Unhas e Beleza",
+  "name": "LB Unhas e Designer",
   "short_name": "LB Unhas",
-  "description": "Agendamento online da LB Unhas e Beleza.",
+  "description": "Agendamento online da LB Unhas e Designer.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
