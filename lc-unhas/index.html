@@ -23,20 +23,6 @@
 @media(min-width:650px){.wrap{padding-top:24px}.hero{margin-bottom:26px}.slots{grid-template-columns:repeat(4,1fr)}.modalback{align-items:center}}
 </style></head>
 <body><main class="wrap">
-<div id="installBox" style="background:#17130b;border:1px solid #806333;border-radius:14px;padding:14px;margin:0 0 15px;text-align:center">
-  <strong style="display:block;color:#f2d990;margin-bottom:6px;font-size:17px">Tenha a LB Unhas no seu celular</strong>
-  <span style="display:block;color:#d8c9a8;font-size:12px;margin-bottom:12px">Escolha o tipo do seu celular e siga as instruções para instalar o aplicativo.</span>
-  <div style="background:#090909;border:1px solid #806333;border-radius:11px;padding:12px;margin:8px 0">
-    <strong style="display:block;color:#f2d990;margin-bottom:8px">iPhone / iPad (iOS)</strong>
-    <button class="btn" id="installIosButton" type="button">INSTALAR NO IPHONE / IPAD</button>
-    <div style="font-size:12px;color:#d8c9a8;margin-top:7px">Abra no Safari e siga o passo a passo de “Adicionar à Tela de Início”.</div>
-  </div>
-  <div style="background:#090909;border:1px solid #806333;border-radius:11px;padding:12px;margin:8px 0">
-    <strong style="display:block;color:#f2d990;margin-bottom:8px">Celular Android</strong>
-    <button class="btn" id="installAndroidButton" type="button">INSTALAR NO ANDROID</button>
-    <div style="font-size:12px;color:#d8c9a8;margin-top:7px">No Chrome, toque em Instalar aplicativo. Se não aparecer, use “Adicionar à tela inicial”.</div>
-  </div>
-</div>
 <header class="hero logo-only"><img class="brandmark" src="../agenda-demo/Monograma%20Dourado%20de%20Nail%20Designer.png" alt="Logo LB Unhas e Beleza"></header>
 <section class="section"><h2>Escolha o dia</h2><div class="agenda-nav" style="display:flex;gap:8px;margin:10px 0"><button type="button" id="currentWeek" class="btn" style="margin:0;flex:1;padding:10px">SEMANA ATUAL</button><button type="button" id="nextWeek" class="btn secondary" style="margin:0;flex:1;padding:10px">PRÓXIMA SEMANA</button></div><div class="foot" id="releaseNote">A próxima semana é liberada dia a dia, depois do encerramento de cada dia.</div><div class="week" id="week"></div><p class="foot">Agenda de terça a sábado. Cada atendimento dura 1 hora e 30 minutos.</p></section>
 <section class="panel"><div class="panelhead"><h2 id="dayTitle">Horários disponíveis</h2><div class="legend"><span><i class="dot" style="background:#d4a843"></i>Livre</span><span><i class="dot" style="background:#b64c61"></i>Ocupado</span></div></div><div class="slots" id="slots"></div><div class="foot">Atendimento das 7h às 19h. Último horário com início às 17h30.</div></section>
@@ -54,38 +40,6 @@
   <p class="vip-copy">O Plano VIP não tem prioridade: todos os clientes utilizam os mesmos horários disponíveis.</p>
   <button class="vip-button" type="button" id="vipInfoButton" onclick="document.getElementById('pixModal').classList.add('show')">PAGAR AGORA — PIX</button>
 </section>
-<div class="modalback" id="iosInstallModal" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
-  <div class="modal">
-    <h2 id="iosInstallTitle">Adicionar LB Unhas à Tela de Início</h2>
-    <p>O iPhone não permite que uma página abra essa opção automaticamente. Faça assim no Safari:</p>
-    <div style="display:flex;align-items:center;gap:12px;background:#090909;border:1px solid #806333;border-radius:12px;padding:14px;margin:12px 0">
-      <div style="font-size:30px">□↑</div>
-      <div><strong style="color:#f2d990">1. Toque em Compartilhar</strong><div style="font-size:12px;color:#d8c9a8">Toque no ícone de compartilhar (quadrado com uma seta para cima), na barra do Safari. Se não aparecer, toque nos três pontinhos ou role o menu.</div></div>
-    </div>
-    <div style="display:flex;align-items:center;gap:12px;background:#090909;border:1px solid #806333;border-radius:12px;padding:14px;margin:12px 0">
-      <div style="font-size:26px">＋</div>
-      <div><strong style="color:#f2d990">2. Adicionar à Tela de Início</strong><div style="font-size:12px;color:#d8c9a8">No menu que abrir, escolha “Adicionar à Tela de Início”. Se não aparecer, role para baixo.</div></div>
-    </div>
-    <p>Confira o nome LB Unhas e toque em <strong style="color:#f2d990">Adicionar</strong>, no alto da tela. O ícone ficará na tela inicial do iPhone.</p>
-    <div class="actions"><button type="button" class="btn" id="closeIosInstall">ENTENDI</button></div>
-  </div>
-</div>
-<div class="modalback" id="androidInstallModal" role="dialog" aria-modal="true" aria-labelledby="androidInstallTitle">
-  <div class="modal">
-    <h2 id="androidInstallTitle">Instalar LB Unhas no Android</h2>
-    <p>Se a instalação automática não abrir, siga estes passos no Google Chrome:</p>
-    <div style="display:flex;align-items:center;gap:12px;background:#090909;border:1px solid #806333;border-radius:12px;padding:14px;margin:12px 0">
-      <div style="font-size:26px">⋮</div>
-      <div><strong style="color:#f2d990">1. Abra o menu do Chrome</strong><div style="font-size:12px;color:#d8c9a8">Toque nos três pontinhos no canto superior do navegador.</div></div>
-    </div>
-    <div style="display:flex;align-items:center;gap:12px;background:#090909;border:1px solid #806333;border-radius:12px;padding:14px;margin:12px 0">
-      <div style="font-size:26px">＋</div>
-      <div><strong style="color:#f2d990">2. Instalar aplicativo</strong><div style="font-size:12px;color:#d8c9a8">Escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.</div></div>
-    </div>
-    <p>Confirme a instalação. O ícone LB Unhas aparecerá na tela do seu Android.</p>
-    <div class="actions"><button type="button" class="btn" id="closeAndroidInstall">ENTENDI</button></div>
-  </div>
-</div>
 <div class="modalback" id="pixModal" role="dialog" aria-modal="true" aria-labelledby="pixTitle">
   <div class="modal">
     <h2 id="pixTitle">Pagamento do Plano VIP</h2>
@@ -110,6 +64,17 @@
 </div>
 </main>
 <div class="modalback" id="modal"><div class="modal"><h2>Confirmar horário</h2><p id="chosen"></p><div class="actions"><button type="button" class="btn secondary" id="cancel">Voltar</button><button class="btn" id="confirm">Confirmar reserva</button></div></div></div><div class="toast" id="toast"></div>
+<script>
+(function(){
+  const box=document.getElementById('week'),current=document.getElementById('currentWeek'),next=document.getElementById('nextWeek');
+  if(!box||!current||!next)return;
+  const names=['Ter','Qua','Qui','Sex','Sáb'];let offset=0,chosen=0;
+  function tuesday(){const now=new Date(),d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()-2+7)%7));if(now.getDay()===0||now.getDay()===1||(now.getDay()===6&&now.getHours()>=20))d.setDate(d.getDate()+7);return d}
+  const base=tuesday();
+  function draw(){const start=new Date(base);start.setDate(start.getDate()+offset*7);box.innerHTML=names.map((n,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);return '<button type="button" class="day '+(i===chosen?'active':'')+'" data-fallback-day="'+i+'"><small>'+n+'</small><b>'+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+'</b></button>'}).join('');box.querySelectorAll('[data-fallback-day]').forEach(b=>b.onclick=()=>{chosen=Number(b.dataset.fallbackDay);draw()});current.classList.toggle('secondary',offset!==0);next.classList.toggle('secondary',offset!==1);const note=document.getElementById('releaseNote');if(note)note.textContent=offset===1?'Todos os dias da próxima semana estão liberados para agendamento.':'Escolha um dia para ver os horários disponíveis.'}
+  current.onclick=()=>{offset=0;chosen=0;draw()};next.onclick=()=>{offset=1;chosen=0;draw()};draw();
+})();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -180,38 +145,6 @@ function refreshWeek(){let fresh=getTuesdayStart(),stamp=dateKey(fresh);if(stamp
 $('currentWeek').onclick=()=>selectWeek(0);$('nextWeek').onclick=()=>selectWeek(1);
 refreshWeek();render();setInterval(refreshWeek,30000);
 
-let deferredInstallPrompt = null;
-const installBox = $('installBox');
-const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-const isAndroid = /android/i.test(navigator.userAgent);
-const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-if (isStandalone) installBox.style.display = 'none';
-window.addEventListener('beforeinstallprompt', event => {
-  event.preventDefault();
-  deferredInstallPrompt = event;
-});
-function showIosInstallGuide(){ $('iosInstallModal').classList.add('show'); }
-function closeIosInstallGuide(){ $('iosInstallModal').classList.remove('show'); }
-function showAndroidInstallGuide(){ $('androidInstallModal').classList.add('show'); }
-function closeAndroidInstallGuide(){ $('androidInstallModal').classList.remove('show'); }
-$('closeIosInstall').onclick = closeIosInstallGuide;
-$('iosInstallModal').onclick = e => { if(e.target === $('iosInstallModal')) closeIosInstallGuide(); };
-$('closeAndroidInstall').onclick = closeAndroidInstallGuide;
-$('androidInstallModal').onclick = e => { if(e.target === $('androidInstallModal')) closeAndroidInstallGuide(); };
-$('installIosButton').onclick = showIosInstallGuide;
-$('installAndroidButton').onclick = async () => {
-  if (deferredInstallPrompt) {
-    deferredInstallPrompt.prompt();
-    const choice = await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-    if (choice && choice.outcome === 'accepted') installBox.style.display = 'none';
-    else showAndroidInstallGuide();
-  } else {
-    showAndroidInstallGuide();
-  }
-};
-if (isIos && new URLSearchParams(location.search).get('instalar') === 'ios') showIosInstallGuide();
-if (isAndroid && new URLSearchParams(location.search).get('instalar') === 'android') showAndroidInstallGuide();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (window.__lcSwReloading) return;
