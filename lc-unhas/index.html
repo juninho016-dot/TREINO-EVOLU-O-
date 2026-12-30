@@ -23,11 +23,19 @@
 @media(min-width:650px){.wrap{padding-top:24px}.hero{margin-bottom:26px}.slots{grid-template-columns:repeat(4,1fr)}.modalback{align-items:center}}
 </style></head>
 <body><main class="wrap">
-<div id="installBox" style="display:none;background:#17130b;border:1px solid #806333;border-radius:14px;padding:13px 15px;margin:0 0 15px;text-align:center">
-  <strong style="display:block;color:#f2d990;margin-bottom:5px">Tenha a LB Unhas no seu celular</strong>
-  <span style="display:block;color:#d8c9a8;font-size:12px;margin-bottom:10px">Instale o aplicativo no celular para encontrar a agenda rapidinho. iPhone: veja o passo a passo no botão abaixo. Android: toque em instalar e confirme.</span>
-  <button class="btn" id="installButton" type="button">INSTALAR NO CELULAR</button>
-  <button type="button" id="installHelp" style="display:block;margin:9px auto 0;background:none;border:0;color:#d8c9a8;text-decoration:underline;font-size:12px">VER PASSO A PASSO DE INSTALAÇÃO</button>
+<div id="installBox" style="background:#17130b;border:1px solid #806333;border-radius:14px;padding:14px;margin:0 0 15px;text-align:center">
+  <strong style="display:block;color:#f2d990;margin-bottom:6px;font-size:17px">Tenha a LB Unhas no seu celular</strong>
+  <span style="display:block;color:#d8c9a8;font-size:12px;margin-bottom:12px">Escolha o tipo do seu celular e siga as instruções para instalar o aplicativo.</span>
+  <div style="background:#090909;border:1px solid #806333;border-radius:11px;padding:12px;margin:8px 0">
+    <strong style="display:block;color:#f2d990;margin-bottom:8px">iPhone / iPad (iOS)</strong>
+    <button class="btn" id="installIosButton" type="button">INSTALAR NO IPHONE / IPAD</button>
+    <div style="font-size:12px;color:#d8c9a8;margin-top:7px">Abra no Safari e siga o passo a passo de “Adicionar à Tela de Início”.</div>
+  </div>
+  <div style="background:#090909;border:1px solid #806333;border-radius:11px;padding:12px;margin:8px 0">
+    <strong style="display:block;color:#f2d990;margin-bottom:8px">Celular Android</strong>
+    <button class="btn" id="installAndroidButton" type="button">INSTALAR NO ANDROID</button>
+    <div style="font-size:12px;color:#d8c9a8;margin-top:7px">No Chrome, toque em Instalar aplicativo. Se não aparecer, use “Adicionar à tela inicial”.</div>
+  </div>
 </div>
 <header class="hero logo-only"><img class="brandmark" src="../agenda-demo/Monograma%20Dourado%20de%20Nail%20Designer.png" alt="Logo LB Unhas e Beleza"></header>
 <section class="section"><h2>Escolha o dia</h2><div class="agenda-nav" style="display:flex;gap:8px;margin:10px 0"><button type="button" id="currentWeek" class="btn" style="margin:0;flex:1;padding:10px">SEMANA ATUAL</button><button type="button" id="nextWeek" class="btn secondary" style="margin:0;flex:1;padding:10px">PRÓXIMA SEMANA</button></div><div class="foot" id="releaseNote">A próxima semana é liberada dia a dia, depois do encerramento de cada dia.</div><div class="week" id="week"></div><p class="foot">Agenda de terça a sábado. Cada atendimento dura 1 hora e 30 minutos.</p></section>
@@ -60,6 +68,22 @@
     </div>
     <p>Confira o nome LB Unhas e toque em <strong style="color:#f2d990">Adicionar</strong>, no alto da tela. O ícone ficará na tela inicial do iPhone.</p>
     <div class="actions"><button type="button" class="btn" id="closeIosInstall">ENTENDI</button></div>
+  </div>
+</div>
+<div class="modalback" id="androidInstallModal" role="dialog" aria-modal="true" aria-labelledby="androidInstallTitle">
+  <div class="modal">
+    <h2 id="androidInstallTitle">Instalar LB Unhas no Android</h2>
+    <p>Se a instalação automática não abrir, siga estes passos no Google Chrome:</p>
+    <div style="display:flex;align-items:center;gap:12px;background:#090909;border:1px solid #806333;border-radius:12px;padding:14px;margin:12px 0">
+      <div style="font-size:26px">⋮</div>
+      <div><strong style="color:#f2d990">1. Abra o menu do Chrome</strong><div style="font-size:12px;color:#d8c9a8">Toque nos três pontinhos no canto superior do navegador.</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;background:#090909;border:1px solid #806333;border-radius:12px;padding:14px;margin:12px 0">
+      <div style="font-size:26px">＋</div>
+      <div><strong style="color:#f2d990">2. Instalar aplicativo</strong><div style="font-size:12px;color:#d8c9a8">Escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.</div></div>
+    </div>
+    <p>Confirme a instalação. O ícone LB Unhas aparecerá na tela do seu Android.</p>
+    <div class="actions"><button type="button" class="btn" id="closeAndroidInstall">ENTENDI</button></div>
   </div>
 </div>
 <div class="modalback" id="pixModal" role="dialog" aria-modal="true" aria-labelledby="pixTitle">
@@ -158,33 +182,36 @@ refreshWeek();render();setInterval(refreshWeek,30000);
 
 let deferredInstallPrompt = null;
 const installBox = $('installBox');
-const installButton = $('installButton');
-const installHelp = $('installHelp');
 const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isAndroid = /android/i.test(navigator.userAgent);
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-if (!isStandalone) installBox.style.display = 'block';
+if (isStandalone) installBox.style.display = 'none';
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   deferredInstallPrompt = event;
-  installBox.style.display = 'block';
 });
 function showIosInstallGuide(){ $('iosInstallModal').classList.add('show'); }
 function closeIosInstallGuide(){ $('iosInstallModal').classList.remove('show'); }
+function showAndroidInstallGuide(){ $('androidInstallModal').classList.add('show'); }
+function closeAndroidInstallGuide(){ $('androidInstallModal').classList.remove('show'); }
 $('closeIosInstall').onclick = closeIosInstallGuide;
 $('iosInstallModal').onclick = e => { if(e.target === $('iosInstallModal')) closeIosInstallGuide(); };
-installButton.onclick = async () => {
-  if (isIos) { showIosInstallGuide(); return; }
+$('closeAndroidInstall').onclick = closeAndroidInstallGuide;
+$('androidInstallModal').onclick = e => { if(e.target === $('androidInstallModal')) closeAndroidInstallGuide(); };
+$('installIosButton').onclick = showIosInstallGuide;
+$('installAndroidButton').onclick = async () => {
   if (deferredInstallPrompt) {
     deferredInstallPrompt.prompt();
-    await deferredInstallPrompt.userChoice;
+    const choice = await deferredInstallPrompt.userChoice;
     deferredInstallPrompt = null;
-    installBox.style.display = 'none';
+    if (choice && choice.outcome === 'accepted') installBox.style.display = 'none';
+    else showAndroidInstallGuide();
   } else {
-    toast('Abra o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial.');
+    showAndroidInstallGuide();
   }
 };
-installHelp.onclick = () => { if(isIos) showIosInstallGuide(); else toast('Abra o menu do navegador e escolha Instalar aplicativo.'); };
-if (isIos && new URLSearchParams(location.search).get('instalar') === 'ios') { installBox.style.display = 'block'; installButton.textContent = 'VER COMO ADICIONAR À TELA INICIAL'; installHelp.style.display = 'none'; showIosInstallGuide(); }
+if (isIos && new URLSearchParams(location.search).get('instalar') === 'ios') showIosInstallGuide();
+if (isAndroid && new URLSearchParams(location.search).get('instalar') === 'android') showAndroidInstallGuide();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (window.__lcSwReloading) return;
