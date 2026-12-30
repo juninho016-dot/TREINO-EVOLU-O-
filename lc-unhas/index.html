@@ -76,7 +76,11 @@
      <textarea id="pixPayload" readonly rows="5" style="width:100%;box-sizing:border-box;background:#090909;color:#fff;border:1px solid #806333;border-radius:10px;padding:10px;font-size:12px;word-break:break-all"></textarea>
      <button class="btn full" type="button" id="copyPixPayload">COPIAR PIX PRONTO</button>
      <p style="margin-top:12px">No aplicativo do banco, escolha Pix e use a opção <strong style="color:#f2d990">Pix Copia e Cola</strong>. Confira se aparece Luciana Bressiano e R$ 190,00 antes de confirmar.</p>
-     <p style="color:#f2d990">Após pagar, a cliente deve aguardar a confirmação do recebimento pela profissional. O site ainda não confirma pagamentos nem libera créditos VIP automaticamente.</p>
+     <div class="field"><label for="vipCustomerName">SEU NOME COMPLETO</label><input id="vipCustomerName" maxlength="60" autocomplete="name" placeholder="Digite seu nome completo"></div>
+     <div class="field"><label for="vipCustomerPhone">SEU WHATSAPP</label><input id="vipCustomerPhone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(00) 00000-0000"></div>
+     <p style="color:#f2d990">Depois de fazer o Pix, preencha seus dados e toque no botão abaixo. O WhatsApp da Luciana será aberto com uma mensagem pronta. Envie também o comprovante para ela conferir o recebimento.</p>
+     <button class="btn full" type="button" id="vipWhatsApp">ENVIAR DADOS E COMPROVANTE PELO WHATSAPP</button>
+     <p style="font-size:11px;margin-top:10px">A compra fica sujeita à conferência do pagamento pela profissional. Os seis créditos e a validade de 30 dias só começam após a confirmação.</p>
     <div class="actions"><button type="button" class="btn secondary" id="closePix">Fechar</button></div>
   </div>
 </div>
@@ -120,6 +124,12 @@ function closePixModal(){$('pixModal').classList.remove('show')}
 $('vipInfoButton').addEventListener('click',()=>{$('pixModal').classList.add('show')});
 $('closePix').onclick=closePixModal;
 $('pixModal').onclick=e=>{if(e.target===$('pixModal'))closePixModal()};
+$('vipWhatsApp').onclick=()=>{
+  const name=$('vipCustomerName').value.trim(),phone=$('vipCustomerPhone').value.trim();
+  if(!name||!phone){toast('Preencha seu nome completo e WhatsApp.');return}
+  const message='Olá, Luciana! Quero adquirir o Plano VIP da LC Unhas e Beleza.\\n\\nNome: '+name+'\\nMeu WhatsApp: '+phone+'\\nPlano: R$ 190,00 — 6 atendimentos por 30 dias.\\n\\nJá realizei o Pix (ou estou enviando o comprovante para conferência). Por favor, confirme o recebimento e a ativação do meu plano.\\n\\nVou enviar o comprovante nesta conversa.';
+  window.open('https://wa.me/5516999943251?text='+encodeURIComponent(message),'_blank','noopener');
+};
 async function copyPixText(value,success){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{const t=document.createElement('textarea');t.value=value;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw new Error('copy indisponível')}toast(success)}catch(err){toast('Não foi possível copiar automaticamente. Selecione e copie o dado na tela.');console.error(err)}}
 function pixField(id,value){const v=String(value);return String(id).padStart(2,'0')+String(v.length).padStart(2,'0')+v}
 function crc16(payload){let crc=0xFFFF;for(let i=0;i<payload.length;i++){crc^=payload.charCodeAt(i)<<8;for(let j=0;j<8;j++){crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);crc&=0xFFFF}}return crc.toString(16).toUpperCase().padStart(4,'0')}
