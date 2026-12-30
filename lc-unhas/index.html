@@ -136,7 +136,7 @@ function dateLabel(d){return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'
 function nextDayUnlocked(i){return true}
 function anyNextDayUnlocked(){return true}
 function attachWeekListeners(){watchedDateRefs.forEach(ref=>ref.off());watchedDateRefs=[];for(let i=0;i<5;i++){const key=dateKey(dateAt(i)),ref=db.ref('publicSlots/'+key);watchedDateRefs.push(ref);ref.on('value',snap=>{bookings[key]=Object.keys(snap.val()||{});renderSlots()},err=>{console.error('Falha ao ler horários:',err);toast('Não foi possível atualizar os horários.')})}}
-function selectWeek(offset){if(offset===1&&!anyNextDayUnlocked()){toast('A próxima semana será liberada dia a dia, após as 19h.');return}weekOffset=offset;weekStart=new Date(baseWeekStart);weekStart.setDate(weekStart.getDate()+7*weekOffset);selectedTime='';selectedDay=0attachWeekListeners();render()}
+function selectWeek(offset){if(offset===1&&!anyNextDayUnlocked()){toast('A próxima semana será liberada dia a dia, após as 19h.');return}weekOffset=offset;weekStart=new Date(baseWeekStart);weekStart.setDate(weekStart.getDate()+7*weekOffset);selectedTime='';selectedDay=0;attachWeekListeners();render()}
 function renderWeek(){
  $('currentWeek').classList.toggle('secondary',weekOffset!==0);$('nextWeek').classList.toggle('secondary',weekOffset!==1);
  $('nextWeek').disabled=!anyNextDayUnlocked();$('nextWeek').style.opacity=anyNextDayUnlocked()?'1':'.45';
