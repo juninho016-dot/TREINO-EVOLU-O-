@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080808">
+<meta name="color-scheme" content="dark">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/juninho016-dot/TREINO-EVOLU-O-/main/agenda-demo/Monograma%20Dourado%20de%20Nail%20Designer.png">
@@ -32,7 +33,7 @@
 <section class="section"><h2>Escolha o dia</h2><div class="week" id="week"></div><p class="foot">Agenda de terça a sábado. Cada atendimento dura 1 hora e 30 minutos.</p></section>
 <section class="panel"><div class="panelhead"><h2 id="dayTitle">Horários disponíveis</h2><div class="legend"><span><i class="dot" style="background:#d4a843"></i>Livre</span><span><i class="dot" style="background:#b64c61"></i>Ocupado</span></div></div><div class="slots" id="slots"></div><div class="foot">Atendimento das 7h às 19h. Último horário com início às 17h30.</div></section>
 <section class="panel"><h2 style="font-family:Georgia,serif;color:var(--gold2);font-weight:400">Seus dados</h2><div class="field"><label for="name">Nome completo</label><input id="name" maxlength="60" placeholder="Digite seu nome"></div><div class="field"><label for="gender">Tipo de atendimento</label><select id="gender"><option value="">Selecione feminino ou masculino</option><option value="Feminino">Feminino</option><option value="Masculino">Masculino</option></select></div><div class="field"><label for="service">Serviço desejado</label><select id="service" disabled><option value="">Selecione o serviço</option></select></div><div class="field"><label for="phone">WhatsApp</label><input id="phone" inputmode="tel" placeholder="(00) 00000-0000"></div>
-<div class="foot" id="paymentInfo" style="border:1px solid #806333;border-radius:10px;padding:12px;color:#f2d990"><strong>Pagamento no dia do atendimento</strong><br>Dinheiro ou Pix para Luciana Bressiano.<br>Chave Pix (telefone): <strong>16 99994-3251</strong><br><button type="button" class="btn secondary" style="margin-top:9px;padding:9px 12px" onclick="copyPixKey()">COPIAR CHAVE PIX</button><br><span id="servicePriceInfo">Selecione o serviço para consultar o valor.</span></div><button class="btn full" id="book">SOLICITAR AGENDAMENTO</button><p class="foot" id="bookingNote">O horário é compartilhado em tempo real. Seus dados pessoais ficam protegidos.</p></section>
+<button class="btn full" id="book">SOLICITAR AGENDAMENTO</button><p class="foot" id="bookingNote">O horário é compartilhado em tempo real. Seus dados pessoais ficam protegidos.</p></section>
 <section class="vip-card" aria-labelledby="vipTitle">
   <div class="vip-top"><h2 id="vipTitle">✦ PLANO VIP</h2><span class="vip-tag">EXCLUSIVO</span></div>
   <div class="vip-price">R$ 0,50</div>
@@ -43,8 +44,7 @@
   <div class="vip-divider"></div>
   <p class="vip-copy">Escolha o serviço diretamente pelo aplicativo e agende pelo mesmo calendário dos demais clientes.</p>
   <p class="vip-copy">O Plano VIP não tem prioridade: todos os clientes utilizam os mesmos horários disponíveis.</p>
-  <div class="vip-note">Teste de pagamento via Pix: R$ 0,50.<br>Chave (telefone): <strong>16 99994-3251</strong><br>Titular: Luciana Bressiano.<br>Copiar a chave não confirma o pagamento. A profissional precisa conferir o recebimento antes de ativar os 6 créditos. Não divulgar este valor como preço final.</div>
-  <button class="vip-button" type="button" id="vipInfoButton">COPIAR CHAVE PIX DO VIP</button>
+  <button class="vip-button" type="button" id="vipInfoButton" disabled style="opacity:.65;cursor:not-allowed">PAGAMENTO EM CONFIGURAÇÃO</button>
 </section>
 </main>
 <div class="modalback" id="modal"><div class="modal"><h2>Confirmar horário</h2><p id="chosen"></p><div class="actions"><button type="button" class="btn secondary" id="cancel">Voltar</button><button class="btn" id="confirm">Confirmar reserva</button></div></div></div><div class="toast" id="toast"></div>
@@ -60,13 +60,13 @@ const $=id=>document.getElementById(id),days=['Ter','Qua','Qui','Sex','Sáb'];
 const authReady=auth.signInAnonymously().then(()=>{attachWeekListeners();return true;}).catch(err=>{console.error('Falha na autenticação Firebase:',err);$('bookingNote').textContent='Falha ao conectar ('+(err.code||'erro')+'). Confira a internet e recarregue.';toast('Falha na conexão: '+(err.code||err.message||'erro'));return false;});
 db.ref('.info/connected').on('value',snap=>{if(snap.val()===true){$('bookingNote').textContent='Conectado à agenda compartilhada. Atualizando horários em tempo real.';}else{$('bookingNote').textContent='Conectando à agenda compartilhada…';}});
 const prices={Feminino:{'Fazer a mão':40,'Fazer o pé':40,'Mão e pé':70},Masculino:{'Fazer a mão':35,'Fazer o pé':35,'Mão e pé':60}};
-function updateServices(){const gender=$('gender').value,service=$('service');service.replaceChildren(new Option('Selecione o serviço',''));service.disabled=!prices[gender];if(prices[gender]){Object.entries(prices[gender]).forEach(([name,price])=>service.add(new Option(name+' — R$ '+price.toFixed(2).replace('.',','),name)))}updatePolicy();updatePaymentInfo()}
+function updateServices(){const gender=$('gender').value,service=$('service');service.replaceChildren(new Option('Selecione o serviço',''));service.disabled=!prices[gender];if(prices[gender]){Object.entries(prices[gender]).forEach(([name,price])=>service.add(new Option(name+' — R$ '+price.toFixed(2).replace('.',','),name)))}updatePolicy()}
 function updatePolicy(){}
 const PIX_KEY='16999943251';
 async function copyPixKey(){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(PIX_KEY)}else{const input=document.createElement('textarea');input.value=PIX_KEY;input.style.position='fixed';input.style.opacity='0';document.body.appendChild(input);input.select();document.execCommand('copy');input.remove()}toast('Chave Pix copiada. Confira o titular antes de pagar.')}catch(err){toast('Não foi possível copiar. Use a chave 16999943251.')}}
 function updatePaymentInfo(){const gender=$('gender').value,service=$('service').value,price=prices[gender]&&service?prices[gender][service]:null;$('servicePriceInfo').textContent=price===null?'Selecione o serviço para consultar o valor.':'Valor do atendimento: R$ '+price.toFixed(2).replace('.',',')+'. Pagamento no dia.'}
 $('gender').onchange=updateServices;
-$('service').onchange=()=>{updatePolicy();updatePaymentInfo()};
+$('service').onchange=updatePolicy;
 
 function getTuesdayStart(){let now=new Date(),d=new Date(now);d.setHours(0,0,0,0);let back=(d.getDay()-2+7)%7;d.setDate(d.getDate()-back);if(now.getDay()===0||now.getDay()===1||(now.getDay()===6&&now.getHours()>=20))d.setDate(d.getDate()+7);return d}
 let weekStart=getTuesdayStart(),selectedDay=0,selectedTime='',bookings={},cycleStamp='';
@@ -83,7 +83,7 @@ function closeModal(){$('modal').classList.remove('show')}
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
 $('book').onclick=()=>{if(!$('name').value.trim()||!$('service').value||!$('phone').value.trim()){toast('Preencha nome, serviço e WhatsApp.');return}if(!selectedTime){toast('Escolha um dia e um horário disponível.');return}openBooking()};
 $('confirm').onclick=async()=>{const ok=await authReady;if(!ok||!auth.currentUser){toast('Não foi possível conectar ao sistema. Tente novamente.');return}const key=dateKey(dateAt(selectedDay)),slot=selectedTime,uid=auth.currentUser.uid,privateRef=db.ref('privateBookings/'+uid+'/'+key+'/'+slot),slotRef=db.ref('publicSlots/'+key+'/'+slot);const record={name:$('name').value.trim(),gender:$('gender').value,service:$('service').value,phone:$('phone').value.trim(),createdAt:Date.now()};try{const privateResult=await privateRef.transaction(current=>current===null?record:undefined);if(!privateResult.committed){toast('Você já tem um registro para esse horário.');closeModal();return}const result=await slotRef.transaction(current=>current===null?true:undefined);if(!result.committed){await privateRef.remove();toast('Esse horário acabou de ser reservado por outra pessoa. Escolha outro.');closeModal();return}closeModal();selectedTime='';renderSlots();toast('Agendamento realizado! O horário já aparece como ocupado em todos os celulares.')}catch(err){console.error('Falha ao reservar horário:',err);try{await privateRef.remove()}catch(cleanupError){console.error('Falha ao limpar reserva incompleta:',cleanupError)}toast('Falha ao reservar: '+(err.code||err.message||'erro desconhecido'))}};
-$('vipInfoButton').onclick=copyPixKey;
+
 $('cancel').onclick=closeModal;$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
 function refreshWeek(){let fresh=getTuesdayStart(),stamp=dateKey(fresh);if(stamp!==cycleStamp){cycleStamp=stamp;weekStart=fresh;selectedDay=0;selectedTime='';attachWeekListeners();render()}}
 refreshWeek();render();setInterval(refreshWeek,30000);
