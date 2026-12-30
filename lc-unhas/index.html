@@ -39,10 +39,10 @@
   <div class="vip-price">R$ 190,00</div>
   <div class="vip-period">PLANO MENSAL • 30 DIAS</div>
   <div class="vip-divider"></div>
-  <div class="vip-credits">6 ATENDIMENTOS</div>
-  <p class="vip-valid">6 atendimentos válidos por 30 dias após a confirmação do pagamento.</p>
+  <div class="vip-credits">6 CRÉDITOS INDIVIDUAIS</div>
+  <p class="vip-valid">6 créditos individuais, um por serviço realizado, válidos por 30 dias após a confirmação do pagamento.</p>
   <div class="vip-divider"></div>
-  <p class="vip-copy">Plano VIP: R$ 190,00 por 6 atendimentos, válidos por 30 dias após a confirmação do pagamento. A liberação dos créditos ainda depende de confirmação manual do recebimento.</p>
+  <p class="vip-copy">Plano VIP: R$ 190,00 por 6 créditos individuais. Cada serviço realizado desconta 1 crédito. Validade de 30 dias após a confirmação do pagamento. A liberação dos créditos ainda depende de confirmação manual do recebimento.</p>
   <p class="vip-copy">O Plano VIP não tem prioridade: todos os clientes utilizam os mesmos horários disponíveis.</p>
   <button class="vip-button" type="button" id="vipInfoButton" onclick="document.getElementById('pixModal').classList.add('show')">PAGAR AGORA — PIX</button>
 </section>
@@ -141,7 +141,7 @@ $('vipWhatsApp').onclick=async()=>{
     const requestRef=db.ref('vipRequests').push();
     const request={name,phone,paymentStatus:'pending',amount:190,totalCredits:6,credits:6,validityDays:30,createdAt:Date.now()};
     await requestRef.set(request);
-    const message='Olá, Luciana! Quero adquirir o Plano VIP da LB Unhas e Beleza.\\n\\nNome: '+name+'\\nMeu WhatsApp: '+phone+'\\nPlano: R$ 190,00 — 6 atendimentos por 30 dias.\\n\\nJá realizei o Pix (ou estou enviando o comprovante para conferência). Por favor, confirme o recebimento e a ativação do meu plano.\\n\\nVou enviar o comprovante nesta conversa.';
+    const message='Olá, Luciana! Quero adquirir o Plano VIP da LB Unhas e Beleza.\\n\\nNome: '+name+'\\nMeu WhatsApp: '+phone+'\\nPlano: R$ 190,00 — 6 créditos individuais por 30 dias; cada serviço realizado desconta 1 crédito.\\n\\nJá realizei o Pix (ou estou enviando o comprovante para conferência). Por favor, confirme o recebimento e a ativação do meu plano.\\n\\nVou enviar o comprovante nesta conversa.';
     window.open('https://wa.me/5516999943251?text='+encodeURIComponent(message),'_blank','noopener');
     toast('Cadastro VIP enviado. Aguardando conferência do pagamento.');
   }catch(err){console.error(err);toast('Não foi possível registrar o pedido VIP. Tente novamente.');}
