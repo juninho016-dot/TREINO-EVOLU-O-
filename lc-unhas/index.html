@@ -133,14 +133,18 @@ function closePixModal(){$('pixModal').classList.remove('show')}
 $('vipInfoButton').addEventListener('click',()=>{$('pixModal').classList.add('show')});
 $('closePix').onclick=closePixModal;
 $('pixModal').onclick=e=>{if(e.target===$('pixModal'))closePixModal()};
-$('vipWhatsApp').onclick=()=>{
+$('vipWhatsApp').onclick=async()=>{
   const name=$('vipCustomerName').value.trim(),phone=$('vipCustomerPhone').value.trim();
   if(!name||!phone){toast('Preencha seu nome completo e WhatsApp.');return}
-  const requestRef=db.ref('vipRequests').push();
-  const request={name,phone,paymentStatus:'pending',amount:190,totalCredits:6,credits:6,validityDays:30,createdAt:Date.now()};
-  requestRef.set(request).then(()=>toast('Cadastro VIP enviado. Aguardando conferência do pagamento.')).catch(err=>{console.error(err);toast('Não foi possível registrar o pedido VIP. Tente novamente.');});
-  const message='Olá, Luciana! Quero adquirir o Plano VIP da LB Unhas e Beleza.\\n\\nNome: '+name+'\\nMeu WhatsApp: '+phone+'\\nPlano: R$ 190,00 — 6 atendimentos por 30 dias.\\n\\nJá realizei o Pix (ou estou enviando o comprovante para conferência). Por favor, confirme o recebimento e a ativação do meu plano.\\n\\nVou enviar o comprovante nesta conversa.';
-  window.open('https://wa.me/5516999943251?text='+encodeURIComponent(message),'_blank','noopener');
+  try{
+    const ok=await authReady;if(!ok||!auth.currentUser){toast('Não foi possível conectar. Tente novamente.');return}
+    const requestRef=db.ref('vipRequests').push();
+    const request={name,phone,paymentStatus:'pending',amount:190,totalCredits:6,credits:6,validityDays:30,createdAt:Date.now()};
+    await requestRef.set(request);
+    const message='Olá, Luciana! Quero adquirir o Plano VIP da LB Unhas e Beleza.\\n\\nNome: '+name+'\\nMeu WhatsApp: '+phone+'\\nPlano: R$ 190,00 — 6 atendimentos por 30 dias.\\n\\nJá realizei o Pix (ou estou enviando o comprovante para conferência). Por favor, confirme o recebimento e a ativação do meu plano.\\n\\nVou enviar o comprovante nesta conversa.';
+    window.open('https://wa.me/5516999943251?text='+encodeURIComponent(message),'_blank','noopener');
+    toast('Cadastro VIP enviado. Aguardando conferência do pagamento.');
+  }catch(err){console.error(err);toast('Não foi possível registrar o pedido VIP. Tente novamente.');}
 };
 async function copyPixText(value,success){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{const t=document.createElement('textarea');t.value=value;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw new Error('copy indisponível')}toast(success)}catch(err){toast('Não foi possível copiar automaticamente. Selecione e copie o dado na tela.');console.error(err)}}
 function pixField(id,value){const v=String(value);return String(id).padStart(2,'0')+String(v.length).padStart(2,'0')+v}
