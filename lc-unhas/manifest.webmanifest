@@ -15,6 +15,12 @@
   "theme_color": "#080808",
   "icons": [
     {
+      "src": "../agenda-demo/Monograma%20Dourado%20de%20Nail%20Designer.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
