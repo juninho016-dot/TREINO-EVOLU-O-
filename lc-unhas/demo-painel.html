@@ -1,55 +1,61 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#171313">
-<title>Painel de demonstração | LC Unhas e Beleza</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171313">
+<title>Painel profissional — demonstração | LC Unhas e Beleza</title>
 <style>
-:root{color-scheme:dark;--bg:#171313;--card:#241d1e;--gold:#d8b66a;--rose:#e7c9c8;--muted:#b9aeb0}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#3b292b,var(--bg) 55%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;display:grid;place-items:center;padding:22px}
-main{width:min(100%,520px)}.card{background:var(--card);border:1px solid #6c5150;border-radius:20px;padding:26px;box-shadow:0 18px 55px #0008}
-.eyebrow{color:var(--gold);font-size:12px;letter-spacing:.18em;font-weight:700}h1{font-family:Georgia,serif;font-weight:500;color:var(--rose);margin:10px 0}p{color:var(--muted);line-height:1.55}
-label{display:block;font-size:12px;letter-spacing:.1em;color:var(--gold);margin:22px 0 8px}input{width:100%;padding:15px;border-radius:11px;border:1px solid #806263;background:#160f10;color:white;font-size:20px;letter-spacing:.25em}
-button{width:100%;margin-top:14px;padding:15px;border:0;border-radius:11px;background:linear-gradient(100deg,#b58a48,#ead18a);color:#211718;font-weight:800;letter-spacing:.08em;font-size:15px;cursor:pointer}
-.note{font-size:12px;color:#a99b9d;margin-top:18px}.hidden{display:none}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}.stat{background:#181314;border:1px solid #574244;border-radius:13px;padding:16px}.stat strong{display:block;color:var(--gold);font-size:25px}.stat span{font-size:12px;color:var(--muted)}.tag{display:inline-block;background:#55432a;color:#f1d28a;padding:5px 9px;border-radius:20px;font-size:11px}
+:root{color-scheme:dark;--bg:#171313;--panel:#211a1b;--panel2:#2a2022;--line:#493638;--gold:#d9b66e;--gold2:#f0d99c;--rose:#e8c9c9;--muted:#b8aaac;--green:#8ed0a1;--red:#e58f91}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#4a3033 0,transparent 45%),var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#f8f2f1}
+button{font:inherit;cursor:pointer}.hidden{display:none!important}.wrap{max-width:1180px;margin:auto;padding:24px}.login{max-width:430px;margin:9vh auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 24px 70px #0008}
+.brand{font:500 13px Georgia,serif;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}.login h1,.head h1{font:500 32px Georgia,serif;color:var(--rose);margin:12px 0 8px}.muted{color:var(--muted);line-height:1.5}.field{margin:22px 0 12px}.field label{display:block;font-size:11px;letter-spacing:.15em;color:var(--gold);margin-bottom:8px}.field input{width:100%;border:1px solid #725457;background:#171112;color:#fff;padding:14px;border-radius:10px;font-size:20px;letter-spacing:.3em}
+.primary,.secondary,.danger{border:0;border-radius:10px;padding:12px 16px;font-weight:750}.primary{background:linear-gradient(110deg,#b48a48,#efd28b);color:#211719}.secondary{background:#382a2c;color:var(--rose);border:1px solid #694b4f}.danger{background:#512d31;color:#ffd4d4}.full{width:100%}.small{font-size:12px;padding:8px 11px}.demo-note{font-size:11px;color:#d9bd7e;line-height:1.5;margin-top:17px;border-top:1px solid var(--line);padding-top:13px}
+.app{max-width:1180px;margin:0 auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.head h1{margin:6px 0;font-size:30px}.pill{display:inline-flex;align-items:center;gap:7px;background:#423322;color:#f0d89c;border:1px solid #80643b;border-radius:30px;padding:6px 10px;font-size:10px;font-weight:800;letter-spacing:.1em}
+.tabs{display:flex;gap:8px;overflow:auto;padding:5px 0 14px;margin-bottom:8px}.tab{white-space:nowrap;border:1px solid var(--line);background:#21191a;color:var(--muted);padding:10px 15px;border-radius:10px}.tab.active{background:#4a3532;color:var(--gold2);border-color:#9a7650}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:12px 0 20px}.metric,.panel,.booking,.client,.vip{background:linear-gradient(145deg,#2a2022,#20191a);border:1px solid var(--line);border-radius:15px}.metric{padding:17px}.metric span{font-size:11px;color:var(--muted)}.metric strong{display:block;font:500 27px Georgia,serif;color:var(--gold2);margin-top:7px}.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}.panel{padding:18px}.panel h2{font:500 21px Georgia,serif;color:var(--rose);margin:0 0 14px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.booking{padding:13px;margin:9px 0;display:grid;grid-template-columns:65px 1fr auto;gap:12px;align-items:center}.time{font:500 20px Georgia,serif;color:var(--gold)}.booking strong,.client strong,.vip strong{display:block;font-size:13px}.booking small,.client small,.vip small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:800;background:#473a27;color:#f2d58c}.status.ok{background:#203b2b;color:var(--green)}.status.off{background:#48272b;color:#f2a3a5}.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.client,.vip{padding:14px;margin:9px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}.avatar{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:#513a3c;color:var(--gold2);font:500 16px Georgia,serif;flex-shrink:0}.client-info{display:flex;align-items:center;gap:11px;min-width:0}.money{font:500 24px Georgia,serif;color:var(--gold2)}.table-note{font-size:11px;color:var(--muted);margin-top:12px}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #674b4e;border-radius:12px}.section{display:none}.section.active{display:block}.detail{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:18px;z-index:5}.dialog{width:min(100%,430px);background:#271e20;border:1px solid #806064;border-radius:17px;padding:22px;box-shadow:0 25px 90px #000b}.dialog h3{font:500 23px Georgia,serif;color:var(--rose);margin:0}.dialog .muted{font-size:13px}.close{float:right;background:transparent;color:var(--rose);border:0;font-size:23px}.foot{font-size:11px;color:#a99b9d;text-align:center;margin:24px 0 8px}
+@media(max-width:760px){.wrap,.app{padding:15px}.metrics{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.head h1{font-size:25px}.booking{grid-template-columns:53px 1fr}.booking .actions{grid-column:1/-1;justify-content:flex-start}.client,.vip{align-items:flex-start}.client .actions,.vip .actions{justify-content:flex-end}.metric strong{font-size:24px}}
 </style>
 </head>
 <body>
-<main>
-<section class="card" id="login">
-<div class="eyebrow">LC UNHAS E BELEZA</div>
-<h1>Painel de demonstração</h1>
-<p>Digite o código para abrir esta versão de teste.</p>
-<label for="pin">CÓDIGO DE ACESSO</label>
-<input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
-<button id="enter" type="button">ENTRAR</button>
-<p id="error" class="note" role="alert"></p>
-<p class="note">Esta é uma demonstração com informações fictícias. Não contém os agendamentos, clientes, pagamentos ou créditos reais.</p>
+<section class="login" id="login">
+<div class="brand">LC Unhas e Beleza</div><h1>Painel profissional</h1><p class="muted">Entre para conhecer a demonstração interativa do painel.</p>
+<div class="field"><label for="pin">CÓDIGO DE ACESSO</label><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>
+<button class="primary full" id="enter">ENTRAR</button><p id="error" class="muted" role="alert"></p>
+<div class="demo-note">MODO DEMONSTRAÇÃO — Todos os nomes, horários e valores desta tela são fictícios. Nenhuma ação altera o painel real, agenda, clientes, Pix ou créditos.</div>
 </section>
-<section class="card hidden" id="demo">
-<div class="eyebrow">LC UNHAS E BELEZA</div>
-<h1>Painel profissional</h1>
-<span class="tag">MODO DEMONSTRAÇÃO</span>
-<p>Bem-vinda, Luciana. Os dados abaixo são apenas exemplos para visualizar o painel.</p>
-<div class="stats">
-<div class="stat"><strong>04</strong><span>Agendamentos de exemplo</span></div>
-<div class="stat"><strong>02</strong><span>Clientes de exemplo</span></div>
-<div class="stat"><strong>R$ 380</strong><span>Financeiro fictício</span></div>
-<div class="stat"><strong>01</strong><span>Plano VIP de exemplo</span></div>
-</div>
-<p><b>Agenda de exemplo</b><br>09:00 — Cliente demonstração<br>11:00 — Cliente demonstração<br>14:00 — Cliente demonstração</p>
-<p><b>Plano VIP de exemplo</b><br>Status: <span class="tag">PENDENTE</span><br>Créditos: 6 (não liberados)</p>
-<button id="back" type="button">SAIR DA DEMONSTRAÇÃO</button>
-<p class="note">Para acessar e operar os dados reais, mantenha o painel administrativo protegido por autenticação segura.</p>
+<main class="app hidden" id="app">
+<header class="top"><div class="head"><div class="brand">LC Unhas e Beleza</div><h1>Painel profissional</h1><div class="muted">Olá, Luciana. Aqui está um resumo do seu espaço.</div></div><div style="text-align:right"><span class="pill">● DEMONSTRAÇÃO</span><br><button class="secondary small" style="margin-top:10px" id="logout">Sair</button></div></header>
+<nav class="tabs" aria-label="Seções do painel">
+<button class="tab active" data-tab="home">Visão geral</button><button class="tab" data-tab="agenda">Agenda</button><button class="tab" data-tab="clients">Clientes</button><button class="tab" data-tab="finance">Financeiro</button><button class="tab" data-tab="vip">Plano VIP</button>
+</nav>
+<section class="section active" id="home">
+<div class="metrics"><div class="metric"><span>AGENDAMENTOS HOJE</span><strong id="countToday">04</strong></div><div class="metric"><span>CLIENTES CADASTRADAS</span><strong>12</strong></div><div class="metric"><span>ENTRADAS DO MÊS</span><strong>R$ 1.280</strong></div><div class="metric"><span>VIP PENDENTE</span><strong id="vipCount">01</strong></div></div>
+<div class="grid"><div class="panel"><div class="panel-head"><h2>Próximos horários</h2><button class="secondary small" data-go="agenda">Ver agenda</button></div><div id="homeBookings"></div></div><div class="panel"><h2>Resumo do atendimento</h2><p class="muted">Acompanhe os horários, confira os dados das clientes e mantenha os recebimentos organizados.</p><div class="client"><div><strong>Próximo atendimento</strong><small>Cliente de exemplo · 09:00</small></div><span class="status">AGENDADO</span></div><div class="client"><div><strong>Plano VIP</strong><small>Compra fictícia aguardando conferência</small></div><span class="status off">PENDENTE</span></div></div></div>
 </section>
+<section class="section" id="agenda"><div class="panel"><div class="panel-head"><h2>Agenda de atendimentos</h2><span class="pill">HOJE · EXEMPLO</span></div><p class="muted">Toque em “Detalhes” para ver os dados fictícios de cada horário.</p><div id="agendaList"></div></div></section>
+<section class="section" id="clients"><div class="panel"><div class="panel-head"><h2>Lista de clientes</h2><span class="pill">CADASTROS FICTÍCIOS</span></div><p class="muted">Exemplo de como a lista pode apresentar nome, contato e histórico.</p><div id="clientList"></div></div></section>
+<section class="section" id="finance"><div class="metrics"><div class="metric"><span>RECEBIDO NO MÊS</span><strong>R$ 1.280</strong></div><div class="metric"><span>ATENDIMENTOS</span><strong>32</strong></div><div class="metric"><span>TICKET MÉDIO</span><strong>R$ 40</strong></div><div class="metric"><span>PENDENTE</span><strong>R$ 190</strong></div></div><div class="panel"><h2>Movimentações de exemplo</h2><div class="client"><div><strong>Manicure tradicional</strong><small>Cliente demonstração · Hoje</small></div><b class="money">+ R$ 35</b></div><div class="client"><div><strong>Alongamento em gel</strong><small>Cliente demonstração · Hoje</small></div><b class="money">+ R$ 95</b></div><div class="client"><div><strong>Plano VIP mensal</strong><small>Compra de exemplo · Aguardando conferência</small></div><b class="money">R$ 190</b></div><p class="table-note">Valores ilustrativos, sem ligação com pagamentos reais.</p></div></section>
+<section class="section" id="vip"><div class="panel"><div class="panel-head"><h2>Compras do Plano VIP</h2><span class="pill">6 CRÉDITOS · 30 DIAS</span></div><p class="muted">Exemplo do fluxo: a profissional confere o Pix diretamente no banco e, só depois, confirma no painel.</p><div class="vip"><div class="client-info"><div class="avatar">CD</div><div><strong>Cliente demonstração</strong><small>WhatsApp: (16) 99999-0000 · Valor: R$ 190</small><small>6 créditos · Validade de 30 dias após ativação</small></div></div><div class="actions"><span class="status off" id="vipStatus">PENDENTE</span><button class="primary small" id="confirmVip">Simular confirmação</button></div></div><p class="table-note" id="vipFeedback">Nenhum pagamento real será verificado. Este botão apenas demonstra a aparência do status ativo.</p></div></section>
+<div class="foot">LC Unhas e Beleza · Prévia visual interativa · Dados fictícios</div>
 </main>
+<div class="detail hidden" id="detail"><div class="dialog"><button class="close" id="close" aria-label="Fechar">×</button><h3 id="detailTitle">Detalhes do agendamento</h3><div id="detailBody"></div><button class="secondary full" id="close2">Fechar</button></div></div>
 <script>
-const login=document.getElementById('login'),demo=document.getElementById('demo'),pin=document.getElementById('pin'),error=document.getElementById('error');
-function enter(){if(pin.value==='2027'){login.classList.add('hidden');demo.classList.remove('hidden')}else{error.textContent='Código incorreto. Tente novamente.';pin.select()}}
-document.getElementById('enter').addEventListener('click',enter);
-pin.addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
-document.getElementById('back').addEventListener('click',()=>{demo.classList.add('hidden');login.classList.remove('hidden');pin.value='';error.textContent=''});
+const bookings=[
+{time:'09:00',name:'Cliente demonstração A',service:'Manicure tradicional',phone:'(16) 99999-0001',status:'AGENDADO'},
+{time:'11:00',name:'Cliente demonstração B',service:'Alongamento em gel',phone:'(16) 99999-0002',status:'CONFIRMADO'},
+{time:'14:00',name:'Cliente demonstração C',service:'Manutenção em gel',phone:'(16) 99999-0003',status:'AGENDADO'},
+{time:'16:00',name:'Cliente demonstração D',service:'Pedicure',phone:'(16) 99999-0004',status:'AGENDADO'}
+];
+const login=document.getElementById('login'),app=document.getElementById('app'),pin=document.getElementById('pin'),error=document.getElementById('error');
+function enter(){if(pin.value==='2027'){login.classList.add('hidden');app.classList.remove('hidden');render()}else{error.textContent='Código incorreto. Tente novamente.';pin.select()}}
+document.getElementById('enter').onclick=enter;pin.addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
+document.getElementById('logout').onclick=()=>{app.classList.add('hidden');login.classList.remove('hidden');pin.value='';error.textContent=''};
+function bookingCard(b){return '<div class="booking"><div class="time">'+b.time+'</div><div><strong>'+b.name+'</strong><small>'+b.service+'</small></div><div class="actions"><span class="status '+(b.status==='CONFIRMADO'?'ok':'')+'">'+b.status+'</span><button class="secondary small" data-detail="'+b.time+'">Detalhes</button></div></div>'}
+function render(){document.getElementById('homeBookings').innerHTML=bookings.slice(0,3).map(bookingCard).join('');document.getElementById('agendaList').innerHTML=bookings.map(bookingCard).join('');document.getElementById('clientList').innerHTML=bookings.map((b,i)=>'<div class="client"><div class="client-info"><div class="avatar">'+String.fromCharCode(65+i)+'</div><div><strong>'+b.name+'</strong><small>'+b.phone+' · Último serviço: '+b.service+'</small></div></div><button class="secondary small" data-client="'+i+'">Ver ficha</button></div>').join('');bindDetails()}
+function bindDetails(){document.querySelectorAll('[data-detail]').forEach(btn=>btn.onclick=()=>{const b=bookings.find(x=>x.time===btn.dataset.detail);showDetail(b.name,'<p class="muted">Horário: '+b.time+'<br>Serviço: '+b.service+'<br>Contato: '+b.phone+'<br>Status: '+b.status+'</p><p class="demo-note">Informações fictícias para demonstração.</p>')});document.querySelectorAll('[data-client]').forEach(btn=>btn.onclick=()=>{const b=bookings[Number(btn.dataset.client)];showDetail('Ficha da cliente','<p class="muted">Nome: '+b.name+'<br>WhatsApp: '+b.phone+'<br>Último serviço: '+b.service+'<br>Observações: ficha de exemplo.</p>')})}
+function showDetail(title,body){document.getElementById('detailTitle').textContent=title;document.getElementById('detailBody').innerHTML=body;document.getElementById('detail').classList.remove('hidden')}
+function closeDetail(){document.getElementById('detail').classList.add('hidden')}document.getElementById('close').onclick=closeDetail;document.getElementById('close2').onclick=closeDetail;
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===btn.dataset.tab))});
+document.querySelectorAll('[data-go]').forEach(btn=>btn.onclick=()=>document.querySelector('[data-tab="'+btn.dataset.go+'"]').click());
+let vipActive=false;document.getElementById('confirmVip').onclick=()=>{vipActive=!vipActive;const s=document.getElementById('vipStatus'),b=document.getElementById('confirmVip');s.textContent=vipActive?'ATIVO (SIMULADO)':'PENDENTE';s.className='status '+(vipActive?'ok':'off');b.textContent=vipActive?'Desfazer simulação':'Simular confirmação';document.getElementById('vipFeedback').textContent=vipActive?'Demonstração: o status mudou para ativo e os 6 créditos apareceriam liberados. Nenhuma transação ou crédito real foi alterado.':'Demonstração reiniciada: compra pendente e créditos não liberados.'};
 </script>
-</body>
-</html>
+</body></html>
