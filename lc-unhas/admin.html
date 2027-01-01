@@ -298,7 +298,7 @@ async function requestLoginCode(){
  const phone=normalizeLoginPhone($('phone').value);
  const button=$('sendCode');
  if(button.disabled)return;
- if(!/^\\+[1-9]\\d{7,14}$/.test(phone)){status('Digite o número com DDI e DDD. Exemplo: +55 16 99999-9999.');return}
+ if(phone[0]!=='+'||phone.length<9||phone.length>16||!Array.from(phone.slice(1)).every(ch=>ch>='0'&&ch<='9')){status('Digite o número com DDI e DDD. Exemplo: +55 16 99999-9999.');return}
  if(phone!==ADMIN_PHONE){status('Este número não está autorizado para o painel. Confira o número cadastrado para a Luciana.');return}
  button.disabled=true;button.textContent='ENVIANDO…';
  try{
@@ -315,7 +315,7 @@ async function requestLoginCode(){
 }
 $('sendCode').onclick=()=>requestLoginCode();
 $('verifyCode').onclick=async()=>{
- const code=$('code').value.trim();if(!confirmation||!/^\\d{6}$/.test(code)){status('Digite o código de 6 dígitos recebido por SMS.');return}
+ const code=$('code').value.trim();if(!confirmation||code.length!==6||!Array.from(code).every(ch=>ch>='0'&&ch<='9')){status('Digite o código de 6 dígitos recebido por SMS.');return}
  const button=$('verifyCode');button.disabled=true;button.textContent='VERIFICANDO…';
  try{await confirmation.confirm(code);status('Acesso autenticado.')}
  catch(e){status('Código não confirmado: '+(e.code||e.message))}
