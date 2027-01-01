@@ -1,5 +1,5 @@
-const CACHE_NAME = 'lc-unhas-pwa-v41';
-const APP_FILES = ['./','./index.html','./admin.html','./instalar.html','./manifest.webmanifest','./icon.svg'];
+const CACHE_NAME = 'lc-unhas-pwa-v42';
+const APP_FILES = ['./','./index.html','./admin.html','./instalar.html','./manifest.webmanifest','./manifest-painel.webmanifest','./instalar-painel.html','./icon.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
