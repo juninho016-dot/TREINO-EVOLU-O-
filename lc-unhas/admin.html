@@ -18,9 +18,9 @@
 <section id="loginView" class="login card">
  <div class="eyebrow">ACESSO SEGURO</div><h1 style="font:400 26px Georgia,serif;margin:6px 0">Entrar no painel</h1>
  <p class="muted" style="font-size:13px">Acesso da profissional por número de celular e código enviado por SMS. Não precisa de e-mail.</p>
- <div class="field"><label for="phone">CELULAR AUTORIZADO</label><input id="phone" type="tel" value="+55 16 99994-3251" readonly autocomplete="tel"></div>
+ <div class="field"><label for="phone">CELULAR DA LUCIANA</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+55 16 99999-9999"></div>
  <div id="recaptcha-container"></div>
- <button class="btn" id="sendCode">REENVIAR CÓDIGO POR SMS</button>
+ <button class="btn" id="sendCode">SOLICITAR CÓDIGO POR SMS</button>
  <div id="codeArea" class="hidden"><div class="field"><label for="code">CÓDIGO RECEBIDO</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Digite o código de 6 dígitos"></div><button class="btn" id="verifyCode">CONFIRMAR ACESSO</button></div>
  <div id="loginStatus" class="status" role="status"></div>
  <div class="notice">Acesso restrito ao número de celular autorizado da Luciana. O código de entrada é enviado por SMS.</div>
@@ -295,20 +295,22 @@ $('back').onclick=()=>{$('moduleView').classList.add('hidden');$('dashboard').cl
 $('signOut').onclick=()=>auth.signOut();
 function normalizeLoginPhone(v){let n=String(v||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(!n.startsWith('55'))n='55'+n;return '+'+n}
 async function requestLoginCode(){
+ const phone=normalizeLoginPhone($('phone').value);
  const button=$('sendCode');
  if(button.disabled)return;
+ if(!/^\\+[1-9]\\d{7,14}$/.test(phone)){status('Digite o número com DDI e DDD. Exemplo: +55 16 99999-9999.');return}
+ if(phone!==ADMIN_PHONE){status('Este número não está autorizado para o painel. Confira o número cadastrado para a Luciana.');return}
  button.disabled=true;button.textContent='ENVIANDO…';
  try{
-  if(!recaptcha){recaptcha=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'invisible'});await recaptcha.render();}
-  confirmation=await auth.signInWithPhoneNumber(ADMIN_PHONE,recaptcha);
+  if(!recaptcha){recaptcha=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal'});await recaptcha.render();}
+  confirmation=await auth.signInWithPhoneNumber(phone,recaptcha);
   $('codeArea').classList.remove('hidden');
-  status('Código enviado automaticamente por SMS para o celular da Luciana. Digite os 6 números recebidos.');
-  try{sessionStorage.setItem('lbSmsSentThisTab','1')}catch(_){}
-  button.textContent='REENVIAR CÓDIGO POR SMS';
+  status('Solicitação concluída. O Firebase enviou o código por SMS para o número informado.');
+  button.textContent='SOLICITAR NOVO CÓDIGO';
  }catch(e){
-  status('O envio automático não foi concluído ('+(e.code||e.message)+'). Se aparecer uma verificação de segurança, conclua-a e toque em Tentar enviar código.');
+  status('Não foi possível enviar o SMS: '+(e.code||e.message)+'. Confira a configuração de telefone no Firebase e tente novamente.');
   if(recaptcha){try{recaptcha.clear()}catch(_){}recaptcha=null;}
-  button.textContent='TENTAR ENVIAR CÓDIGO';
+  button.textContent='TENTAR NOVAMENTE';
  }finally{button.disabled=false;}
 }
 $('sendCode').onclick=()=>requestLoginCode();
@@ -328,16 +330,6 @@ auth.onAuthStateChanged(user=>{
   if(adminBookingsRef)adminBookingsRef.off();if(vipRef)vipRef.off();if(requestsRef)requestsRef.off();adminStarted=false;
  }
 });
-if(!auth.currentUser){
- try{
-  if(!sessionStorage.getItem('lbSmsSentThisTab')){
-   status('Preparando o envio automático do código de acesso…');
-   setTimeout(()=>{if(!auth.currentUser)requestLoginCode()},700);
-  }else{
-   status('O código já foi solicitado nesta aba. Confira o SMS ou toque em Reenviar código.');
-  }
- }catch(_){setTimeout(()=>{if(!auth.currentUser)requestLoginCode()},700);}
-}
 
 $('moduleText').textContent='Os dados são carregados diretamente do Firebase.';
 $('agendaCount').textContent='Conectando…';
