@@ -18,9 +18,9 @@
 <section id="loginView" class="login card">
  <div class="eyebrow">ACESSO SEGURO</div><h1 style="font:400 26px Georgia,serif;margin:6px 0">Entrar no painel</h1>
  <p class="muted" style="font-size:13px">Acesso da profissional por número de celular e código enviado por SMS. Não precisa de e-mail.</p>
- <div class="field"><label for="phone">CELULAR DA LUCIANA</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+55 16 99999-9999"></div>
+ <div class="field"><label for="phone">CELULAR AUTORIZADO</label><input id="phone" type="tel" value="+55 16 99994-3251" readonly autocomplete="tel"></div>
  <div id="recaptcha-container"></div>
- <button class="btn" id="sendCode">ENVIAR CÓDIGO POR SMS</button>
+ <button class="btn" id="sendCode">REENVIAR CÓDIGO POR SMS</button>
  <div id="codeArea" class="hidden"><div class="field"><label for="code">CÓDIGO RECEBIDO</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Digite o código de 6 dígitos"></div><button class="btn" id="verifyCode">CONFIRMAR ACESSO</button></div>
  <div id="loginStatus" class="status" role="status"></div>
  <div class="notice">Acesso restrito ao número de celular autorizado da Luciana. O código de entrada é enviado por SMS.</div>
