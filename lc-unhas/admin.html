@@ -88,13 +88,38 @@ function startAdminAgenda(){
  requestsRef=db.ref('vipRequests');requestsRef.on('value',snap=>{vipRequests=snap.val()||{};renderVipAdmin();if(currentModule)renderModule(currentModule)},err=>{console.error('Falha ao ler pedidos VIP',err);$('vipAdminList').innerHTML='<div class="agenda-empty">Não foi possível carregar os pedidos VIP.</div>'});
  db.ref('.info/connected').on('value',snap=>{const el=$('connectionStatus');if(el){el.textContent=snap.val()?'CONECTADO':'SEM CONEXÃO';el.style.color=snap.val()?'#42d477':'#ff7777'}});
 }
+function vipBookingRef(date,time){return date+'#'+time}
+function hasVipBookingCredit(vip,date,time){return Object.values(vip?.creditHistory||{}).some(h=>h.bookingRef===vipBookingRef(date,time))}
 function paymentButton(key,time,r){
+ const phoneKey=normalizePhone(r.phone),vip=vipRecords[phoneKey],vipActive=!!vip?.active&&Number(vip.expiresAt)>Date.now();
+ if(vipActive){
+  if(hasVipBookingCredit(vip,key,time))return '<span class="pay-paid">● CRÉDITO VIP UTILIZADO</span>';
+  if(Number(vip.credits||0)>0)return '<button type="button" class="vip-action" data-booking-credit="'+escapeHtml(phoneKey+'|'+key+'|'+time)+'">CONCLUIR ATENDIMENTO • USAR 1 CRÉDITO</button>';
+  return '<span class="pay-pending">VIP SEM CRÉDITOS — COMBINAR PAGAMENTO</span>';
+ }
  return r.paymentStatus==='paid'?'<span class="pay-paid">● RECEBIDO</span>':'<button type="button" class="pay-pending" data-pay="'+escapeHtml(key+'|'+time)+'">● REGISTRAR PAGAMENTO</button>';
 }
 function appointmentCard(key,time,r){
- const phone=String(r.phone||''),vip=!!vipRecords[normalizePhone(phone)]?.active,amount=servicePrice(r);
+ const phone=String(r.phone||''),vip=!!vipRecords[normalizePhone(phone)]?.active&&Number(vipRecords[normalizePhone(phone)]?.expiresAt)>Date.now(),amount=servicePrice(r);
  const tag=vip?'<span class="type-tag vip">✦ VIP</span>':'<span class="type-tag normal">NORMAL</span>';
- return '<article class="card appointment"><div class="appointment-top"><strong class="appointment-time">'+escapeHtml(time)+'</strong>'+tag+'</div><div class="appointment-name">'+escapeHtml(r.name||'Cliente sem nome')+'</div><div class="appointment-detail">WhatsApp: '+escapeHtml(phone||'Não informado')+'</div><div class="appointment-detail">Serviço: '+escapeHtml(r.service||'Não informado')+' • '+escapeHtml(r.gender||'')+'</div><div class="appointment-detail">Forma de pagamento: '+escapeHtml(r.paymentMethod||'A combinar')+'</div><div class="appointment-detail">Valor do serviço: '+money(amount)+'</div><div style="margin-top:11px">'+paymentButton(key,time,r)+'</div></article>';
+ return '<article class="card appointment"><div class="appointment-top"><strong class="appointment-time">'+escapeHtml(time)+'</strong>'+tag+'</div><div class="appointment-name">'+escapeHtml(r.name||'Cliente sem nome')+'</div><div class="appointment-detail">WhatsApp: '+escapeHtml(phone||'Não informado')+'</div><div class="appointment-detail">Serviço: '+escapeHtml(r.service||'Não informado')+' • '+escapeHtml(r.gender||'')+'</div><div class="appointment-detail">Forma de pagamento: '+escapeHtml(r.paymentMethod||'A combinar')+'</div><div class="appointment-detail">'+(vip?'Atendimento pelo Plano VIP':'Valor do serviço: '+money(amount))+'</div><div style="margin-top:11px">'+paymentButton(key,time,r)+'</div></article>';
+}
+function bindVipBookingButtons(){
+ document.querySelectorAll('[data-booking-credit]').forEach(btn=>btn.onclick=async()=>{
+  const [phone,date,time]=btn.dataset.bookingCredit.split('|'),ref=db.ref('vipCustomers/'+phone),bookingRef=vipBookingRef(date,time),historyKey=ref.child('creditHistory').push().key,stamp=Date.now();
+  if(!confirm('Confirma que o atendimento de '+(agendaRecords[date]?.[time]?.name||'esta cliente')+' foi realizado e deseja descontar 1 crédito VIP?'))return;
+  btn.disabled=true;btn.textContent='ATUALIZANDO…';
+  try{
+   const result=await ref.transaction(value=>{
+    if(!value||!value.active||Number(value.expiresAt)<=Date.now()||Number(value.credits||0)<1)return;
+    if(Object.values(value.creditHistory||{}).some(h=>h.bookingRef===bookingRef))return;
+    const remaining=Number(value.credits)-1;
+    return {...value,credits:remaining,creditHistory:{...(value.creditHistory||{}),[historyKey]:{delta:-1,at:stamp,remaining,bookingRef}}};
+   });
+   if(!result.committed)alert('Não foi possível descontar: confira a validade, os créditos ou se este atendimento já foi registrado.');
+  }catch(e){alert('Erro ao descontar crédito VIP: '+(e.code||e.message));}
+  finally{btn.disabled=false;btn.textContent='CONCLUIR ATENDIMENTO • USAR 1 CRÉDITO';}
+ });
 }
 function bindPaymentButtons(){
  document.querySelectorAll('[data-pay]').forEach(btn=>btn.onclick=async()=>{
@@ -115,7 +140,7 @@ function renderAgenda(){
  $('agendaCount').textContent=pending.length+' a receber • '+paid.length+' recebidos';
  $('agendaList').innerHTML=pending.length?pending.map(([time,r])=>appointmentCard(key,time,r)).join(''):'<div class="agenda-empty">Nenhum atendimento aguardando pagamento neste dia.</div>';
  $('paidAgendaList').innerHTML=paid.length?paid.map(([time,r])=>appointmentCard(key,time,r)).join(''):'<div class="agenda-empty">Nenhum recebimento registrado neste dia.</div>';
- bindPaymentButtons();
+ bindPaymentButtons();bindVipBookingButtons();
 }
 function whatsappUrl(phone,message){
  const digits=normalizePhone(phone);if(!digits)return '#';const full=digits.startsWith('55')?digits:'55'+digits;
@@ -136,7 +161,7 @@ function renderVipAdmin(){
   const credits=Math.max(0,Number(r.credits||0)),valid=!!r.active&&Number(r.expiresAt)>Date.now(),exp=r.expiresAt?new Date(r.expiresAt).toLocaleDateString('pt-BR'):'Não informada';
   const history=Object.values(r.creditHistory||{}).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,8);
   const historyHtml=history.length?'<div class="vip-meta" style="margin-top:9px"><b>Histórico de créditos:</b><br>'+history.map(h=>escapeHtml(new Date(h.at||Date.now()).toLocaleString('pt-BR'))+' • -1 crédito • restam '+escapeHtml(h.remaining)).join('<br>')+'</div>':'';
-  html.push('<article class="vip-card-admin"><div class="vip-name">'+escapeHtml(r.name||'Cliente VIP')+' <span class="type-tag vip">✦ VIP</span> '+(valid?'<span class="pay-paid">ATIVO</span>':'<span class="pay-pending">VENCIDO</span>')+'</div><div class="vip-meta">WhatsApp: '+escapeHtml(r.phone||r.phoneKey||r.phoneNumber||r.phone)+'<br>Pagamento: <span class="pay-paid">PAGO</span><br>Créditos restantes: <span class="credit-green">'+credits+' / 6</span><br>Validade até: '+escapeHtml(exp)+'</div>'+historyHtml+'<div class="vip-actions">'+(valid&&credits>0?'<button type="button" class="vip-action" data-credit="'+escapeHtml(r.phone||r.phoneKey||r.phoneNumber||r.phone)+'">DESCONTAR 1 CRÉDITO</button>':credits===0?'<span class="pay-pending">CRÉDITOS ESGOTADOS</span>':'<span class="pay-pending">PLANO VENCIDO</span>')+whatsappButton(r.phone||r.phoneKey||r.phoneNumber,r.name,'ABRIR WHATSAPP')+'</div></article>');
+  html.push('<article class="vip-card-admin"><div class="vip-name">'+escapeHtml(r.name||'Cliente VIP')+' <span class="type-tag vip">✦ VIP</span> '+(valid?'<span class="pay-paid">ATIVO</span>':'<span class="pay-pending">VENCIDO</span>')+'</div><div class="vip-meta">WhatsApp: '+escapeHtml(r.phone||r.phoneKey||r.phoneNumber||r.phone)+'<br>Pagamento: <span class="pay-paid">PAGO</span><br>Créditos restantes: <span class="credit-green">'+credits+' / 6</span><br>Validade até: '+escapeHtml(exp)+'</div>'+historyHtml+'<div class="vip-actions">'+(valid&&credits>0?'<span class="status-tag">Desconto feito na agenda após o atendimento</span>':credits===0?'<span class="pay-pending">CRÉDITOS ESGOTADOS</span>':'<span class="pay-pending">PLANO VENCIDO</span>')+whatsappButton(r.phone||r.phoneKey||r.phoneNumber,r.name,'ABRIR WHATSAPP')+'</div></article>');
  });
  root.innerHTML=html.length?html.join(''):'<div class="agenda-empty">Nenhum pedido ou cliente VIP cadastrado ainda.</div>';
  document.querySelectorAll('[data-vippay]').forEach(btn=>btn.onclick=async()=>{
@@ -174,7 +199,7 @@ function moduleCard(title,meta,action){
  return '<article class="vip-card-admin"><div class="vip-name">'+escapeHtml(title)+'</div><div class="vip-meta">'+meta+'</div>'+(action?'<div class="vip-actions">'+action+'</div>':'')+'</article>';
 }
 function setModuleSearch(){
- const el=$('moduleSearch');if(el)el.oninput=()=>{moduleSearch=el.value;renderModule(currentModule,true)};
+ const el=$('moduleSearch'),root=$('moduleContent');if(el&&root)el.oninput=()=>{moduleSearch=el.value.toLowerCase();root.querySelectorAll('.vip-card-admin').forEach(card=>card.hidden=!card.textContent.toLowerCase().includes(moduleSearch));};
 }
 function renderModule(name,keepSearch=false){
  const root=$('moduleContent');if(!root)return;
@@ -194,7 +219,7 @@ function renderModule(name,keepSearch=false){
   $('moduleText').textContent='Pedidos aguardando confirmação manual e planos VIP ativos ou vencidos.';
   root.innerHTML=searchBox+(html.join('')||'<div class="agenda-empty">Nenhuma cliente ou pedido VIP encontrado.</div>');
  }else if(name==='Financeiro'||name==='Relatórios'){
-  const month=moduleMonth||new Date().toISOString().slice(0,7),monthRows=rows.filter(r=>String(r.date||'').startsWith(month)),received=monthRows.filter(r=>r.paymentStatus==='paid'),waiting=monthRows.filter(r=>r.paymentStatus!=='paid'),vipPaid=Object.values(vipRequests||{}).filter(r=>r.paymentStatus==='paid'&&new Date(r.paidAt||r.createdAt||0).toISOString().slice(0,7)===month),vipPending=Object.values(vipRequests||{}).filter(r=>r.paymentStatus!=='paid'),normalValue=received.reduce((sum,r)=>sum+servicePrice(r),0),vipValue=vipPaid.reduce((sum,r)=>sum+Number(r.amount||190),0);
+  const month=moduleMonth||new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'),monthRows=rows.filter(r=>String(r.date||'').startsWith(month)&&!(vipRecords[normalizePhone(r.phone)]?.active&&Number(vipRecords[normalizePhone(r.phone)]?.expiresAt)>Date.now())),received=monthRows.filter(r=>r.paymentStatus==='paid'),waiting=monthRows.filter(r=>r.paymentStatus!=='paid'),vipPaid=Object.values(vipRequests||{}).filter(r=>r.paymentStatus==='paid'&&(()=>{const d=new Date(r.paidAt||r.createdAt||0);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')===month})()),vipPending=Object.values(vipRequests||{}).filter(r=>r.paymentStatus!=='paid'),normalValue=received.reduce((sum,r)=>sum+servicePrice(r),0),vipValue=vipPaid.reduce((sum,r)=>sum+Number(r.amount||190),0);
   const monthPicker='<div class="field"><label for="moduleMonth">MÊS DO RELATÓRIO</label><input id="moduleMonth" type="month" value="'+escapeHtml(month)+'"></div>';
   html.push(moduleCard('Recebimentos de clientes normais','Atendimentos no mês: <b>'+monthRows.length+'</b><br>Pagamentos registrados: <b class="credit-green">'+received.length+'</b><br>Valor recebido registrado: <b class="credit-green">'+money(normalValue)+'</b><br>Ainda a receber no atendimento: <b>'+waiting.length+'</b> • '+money(waiting.reduce((sum,r)=>sum+servicePrice(r),0))));
   html.push(moduleCard('Planos VIP','Pix confirmado no mês: <b>'+vipPaid.length+'</b><br>Receita VIP confirmada: <b class="credit-green">'+money(vipValue)+'</b><br>Pedidos aguardando conferência: <b>'+vipPending.length+'</b>'));
