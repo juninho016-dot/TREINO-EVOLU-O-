@@ -1,5 +1,8 @@
 const { initializeApp } = require("firebase-admin/app");
 const { getDatabase } = require("firebase-admin/database");
+const { getMessaging } = require("firebase-admin/messaging");
+const { onValueCreated } = require("firebase-functions/v2/database");
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { onRequest } = require("firebase-functions/v2/https");
@@ -22,13 +25,13 @@ const API_VERSION = "v23.0";
 const db = () => getDatabase();
 
 function normalizePhone(value) {
-  const digits = String(value || "").replace(/\\D/g, "");
+  const digits = String(value || "").replace(/\D/g, "");
   if (digits.length === 10 || digits.length === 11) return "55" + digits;
   return digits;
 }
 
 function appointmentDate(dateKey, timeKey) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateKey) || !/^\\d{2}:\\d{2}$/.test(timeKey)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || !/^\d{2}:\d{2}$/.test(timeKey)) {
     throw new Error("Data ou horário inválido.");
   }
   // Matão/São Paulo usa UTC-03:00; o fuso é também fixado no agendador.
@@ -265,4 +268,103 @@ exports.whatsappWebhook = onRequest({
     logger.error("Erro ao processar webhook WhatsApp", error);
     res.sendStatus(500);
   }
+});
+
+
+// Push notifications for new appointments (no SMS and no client-app flow changes).
+const ADMIN_PHONE = "+5516999943251";
+const PANEL_URL = "https://juninho016-dot.github.io/TREINO-EVOLU-O-/lc-unhas/admin.html";
+
+function requireAdmin(request) {
+  if (!request.auth || request.auth.token.phone_number !== ADMIN_PHONE) {
+    throw new HttpsError("permission-denied", "Somente a profissional autorizada pode ativar avisos.");
+  }
+}
+
+function pushTokenKey(token) {
+  return crypto.createHash("sha256").update(String(token)).digest("hex");
+}
+
+exports.registerAdminPushToken = onCall({
+  region: "southamerica-east1",
+  timeoutSeconds: 30,
+  memory: "256MiB",
+}, async (request) => {
+  requireAdmin(request);
+  const token = String((request.data && request.data.token) || "").trim();
+  if (token.length < 80 || token.length > 4096) {
+    throw new HttpsError("invalid-argument", "Token de notificação inválido.");
+  }
+  const uid = request.auth.uid;
+  const key = pushTokenKey(token);
+  await db().ref("adminPushTokens/" + uid + "/" + key).set({
+    token,
+    updatedAt: Date.now(),
+    platform: String((request.data && request.data.platform) || "web").slice(0, 40),
+  });
+  return { ok: true };
+});
+
+exports.notifyAdminNewBooking = onValueCreated({
+  ref: "/adminBookings/{date}/{time}",
+  region: "southamerica-east1",
+  timeoutSeconds: 60,
+  memory: "256MiB",
+}, async (event) => {
+  const booking = event.data && event.data.val();
+  if (!booking) return;
+  const date = String(event.params.date || "");
+  const time = String(event.params.time || "");
+  const title = "Novo agendamento • Painel LB";
+  const body = (booking.name || "Cliente") + " — " + (booking.service || "Serviço") +
+    " em " + date.split("-").reverse().join("/") + " às " + time;
+  const tokenSnapshots = await db().ref("adminPushTokens").get();
+  const targets = [];
+  tokenSnapshots.forEach((userSnap) => {
+    userSnap.forEach((tokenSnap) => {
+      const value = tokenSnap.val();
+      if (value && value.token) targets.push({
+        token: value.token,
+        path: tokenSnap.ref.toString(),
+      });
+    });
+  });
+  if (!targets.length) {
+    logger.info("Novo agendamento registrado; nenhum dispositivo ativou notificações push.", { date, time });
+    return;
+  }
+
+  for (let i = 0; i < targets.length; i += 500) {
+    const batch = targets.slice(i, i + 500);
+    const result = await getMessaging().sendEachForMulticast({
+      tokens: batch.map((item) => item.token),
+      data: {
+        title,
+        body,
+        date,
+        time,
+        url: PANEL_URL,
+      },
+      webpush: {
+        headers: { TTL: "86400", Urgency: "high" },
+        fcmOptions: { link: PANEL_URL },
+      },
+    });
+    const removals = [];
+    result.responses.forEach((response, index) => {
+      if (!response.success) {
+        const code = response.error && response.error.code;
+        if (code === "messaging/registration-token-not-registered" ||
+            code === "messaging/invalid-registration-token") {
+          removals.push(db().ref(batch[index].path).remove());
+        } else {
+          logger.warn("Falha ao enviar push de novo agendamento.", {
+            date, time, code: code || "unknown",
+          });
+        }
+      }
+    });
+    if (removals.length) await Promise.all(removals);
+  }
+  logger.info("Push de novo agendamento processado.", { date, time, devices: targets.length });
 });
