@@ -325,7 +325,7 @@ exports.notifyAdminNewBooking = onValueCreated({
       const value = tokenSnap.val();
       if (value && value.token) targets.push({
         token: value.token,
-        path: tokenSnap.ref.toString(),
+        path: "adminPushTokens/" + userSnap.key + "/" + tokenSnap.key,
       });
     });
   });
