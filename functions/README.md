@@ -47,3 +47,26 @@ A primeira implantação do agendador pode solicitar ativação de faturamento/C
 - As Functions ainda não foram implantadas no projeto Firebase e não executam no momento.
 - O horário usa UTC-03:00 de São Paulo.
 - A política de falta após o horário não é executada por este código; a ausência de resposta mantém a reserva, conforme solicitado.
+
+
+## Aviso push de novo agendamento — Painel LB
+
+Foi acrescentado um envio de notificação push para o celular da profissional, inclusive quando o Painel LB estiver fechado. O gatilho observa apenas a criação de um registro em `adminBookings/{data}/{horário}`; não altera o agendamento dos clientes nem as regras do Realtime Database.
+
+### O que falta configurar no Firebase antes de funcionar fora do painel
+
+1. Em Firebase Console → Configurações do projeto → Cloud Messaging → Web Push certificates, gerar/copiar a chave pública VAPID.
+2. Colar essa chave em `FCM_VAPID_KEY` no arquivo `lc-unhas/admin.html`, substituindo o texto `COLE_A_CHAVE_PUBLICA_VAPID_AQUI`.
+3. Confirmar que Cloud Messaging está habilitado no projeto.
+4. Na raiz do repositório, executar `firebase deploy --only functions` com a conta/projeto correto. A implantação pode exigir plano Blaze/billing no Google Cloud.
+5. No celular da Luciana, atualizar/reinstalar o Painel LB, entrar com a conta autorizada e tocar em **ATIVAR AVISOS NO CELULAR**. No iPhone, o Painel LB precisa estar instalado na Tela de Início e a permissão deve ser concedida.
+
+O token push é gravado pelo callable `registerAdminPushToken`, que valida o telefone autenticado da profissional. O envio usa Firebase Admin Messaging; não expõe credenciais no navegador. Tokens inválidos são removidos automaticamente.
+
+### Teste obrigatório após implantação
+
+- Com o painel fechado, fazer um agendamento de teste no app de cliente.
+- Confirmar que o iPhone/Android da Luciana recebe o push com nome, serviço, data e hora.
+- Fazer outro teste com data futura para confirmar que o aviso chega no momento da reserva, e não no dia do atendimento.
+
+**Estado:** código preparado, mas push só ficará ativo depois de colar a VAPID pública, implantar as Functions e ativar a permissão no aparelho. Não declarar o recurso como testado antes do teste real.
