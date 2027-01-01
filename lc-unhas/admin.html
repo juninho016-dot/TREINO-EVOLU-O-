@@ -68,7 +68,7 @@ const firebaseConfig={apiKey:"AIzaSyBESpeE799zOInMruGjY5zLaws9-onrmjQ",authDomai
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database();let messaging=null,confirmation=null,recaptcha=null;
 const messagingReady=firebase.messaging.isSupported().then(supported=>{if(supported)messaging=firebase.messaging();return supported}).catch(()=>false);
-const FCM_VAPID_KEY="COLE_A_CHAVE_PUBLICA_VAPID_AQUI";
+const FCM_VAPID_KEY="BHsKaNOIiFkpTtOYpKowh48HpXxBpPaJdNrTwSF5RaqAQvYMMxCQDjLiQQVXlYg3weLLHrBXloUkHc7BEvNRuss";
 const pushFunctions=firebase.app().functions("southamerica-east1");
 const $=id=>document.getElementById(id);
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
