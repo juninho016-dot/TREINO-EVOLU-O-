@@ -1,4 +1,48 @@
-const CACHE_NAME = 'lc-unhas-pwa-v42';
+importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js');
+
+firebase.initializeApp({
+  apiKey: "AIzaSyBESpeE799zOInMruGjY5zLaws9-onrmjQ",
+  authDomain: "lc-unhas-e-beleza.firebaseapp.com",
+  databaseURL: "https://lc-unhas-e-beleza-default-rtdb.firebaseio.com",
+  projectId: "lc-unhas-e-beleza",
+  storageBucket: "lc-unhas-e-beleza.firebasestorage.app",
+  messagingSenderId: "106759798211",
+  appId: "1:106759798211:web:750963493770a1fa431176",
+  measurementId: "G-XNVDY8KS2R"
+});
+
+const messaging = firebase.messaging();
+messaging.onBackgroundMessage(payload => {
+  const data = payload.data || {};
+  const title = data.title || "Novo agendamento • Painel LB";
+  const options = {
+    body: data.body || "Uma cliente acabou de agendar um horário.",
+    icon: "../agenda-demo/Monograma%20Dourado%20de%20Nail%20Designer.png",
+    badge: "../agenda-demo/Monograma%20Dourado%20de%20Nail%20Designer.png",
+    tag: data.date && data.time ? "lb-booking-" + data.date + "-" + data.time : "lb-new-booking",
+    data: { url: data.url || "./admin.html" }
+  };
+  return self.registration.showNotification(title, options);
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || "./admin.html", self.location.href).href;
+  event.waitUntil((async () => {
+    const windows = await clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(self.registration.scope) && "focus" in client) {
+        await client.focus();
+        if ("navigate" in client) await client.navigate(target);
+        return;
+      }
+    }
+    if (clients.openWindow) await clients.openWindow(target);
+  })());
+});
+
+const CACHE_NAME = 'lc-unhas-pwa-v43';
 const APP_FILES = ['./','./index.html','./admin.html','./instalar.html','./manifest.webmanifest','./manifest-painel.webmanifest','./instalar-painel.html','./icon.svg'];
 
 self.addEventListener('install', event => {
