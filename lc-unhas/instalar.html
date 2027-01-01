@@ -4,81 +4,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b3f2e">
-<meta name="description" content="Instale o aplicativo LB Unhas e Designer no Android ou iPhone e agende seu horário.">
-<title>LB Unhas e Designer — Instalar aplicativo</title>
+<meta name="description" content="Instale o aplicativo LB Unhas e Designer no seu celular. Passo a passo simples para Android e iPhone.">
+<title>LB Unhas e Designer — Como instalar</title>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="LB Unhas e Designer">
 <meta property="og:title" content="LB Unhas e Designer — Agende seu horário">
-<meta property="og:description" content="Uma novidade preparada com carinho para você! Acesse o aplicativo, conheça os serviços e agende seu horário pelo celular.">
+<meta property="og:description" content="Toque para abrir e veja como instalar no Android ou iPhone, passo a passo.">
 <meta property="og:image" content="https://juninho016-dot.github.io/TREINO-EVOLU-O-/agenda-demo/luciana-bressiano-logo.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://juninho016-dot.github.io/TREINO-EVOLU-O-/agenda-demo/luciana-bressiano-logo.jpg">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#101010;color:#fff;font-family:Arial,Helvetica,sans-serif;display:flex;justify-content:center;align-items:flex-start;padding:20px 12px 34px}
-.page{width:min(100%,560px);border-radius:30px;overflow:hidden;background:#0b3f2e;box-shadow:0 18px 55px #0008;border:1px solid #154d39}
-.logo{display:block;width:100%;height:auto;aspect-ratio:1.55/1;object-fit:contain;background:#fff;padding:0}
-.green{background:#0b3f2e;padding:26px 26px 25px}
-h1{font-size:clamp(22px,5.6vw,30px);line-height:1.2;margin:0 0 20px;font-weight:700;color:#f3f4ef}
-.lead{font-size:clamp(18px,4.8vw,24px);line-height:1.48;color:#c7d8ce;margin:0 0 24px}
-.sub{font-size:15px;color:#e0e9e2;margin:0 0 20px;line-height:1.55}
-.linkline{display:flex;align-items:center;gap:12px;color:#f4f6f2;font-size:17px;overflow-wrap:anywhere;margin:20px 0 0}
-.linkicon{font-size:25px;color:#fff;flex:0 0 auto}
-.install{border-top:1px solid #1b5942;padding:22px 26px 26px;background:#0b3f2e}
-.kicker{text-align:center;font-size:12px;letter-spacing:.16em;font-weight:700;color:#e4c77c;margin:0 0 14px}
-.platforms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.platform{border:1px solid #d4ad59;border-radius:12px;padding:13px 8px;background:#f6e5b6;color:#183627;font-weight:800;font-size:14px}
-.platform[aria-pressed=true]{background:#fff4d5;outline:2px solid #fff;outline-offset:2px}
-.instructions{display:none;margin-top:17px;padding:17px 16px;border:1px solid #c6a04e;border-radius:13px;background:#104b37;color:#f3f5ef}
-.instructions.show{display:block}.instructions h2{font:normal 22px Georgia,serif;color:#f0d58f;margin:0 0 10px}
-.instructions ol{padding-left:21px;margin:0}.instructions li{padding-left:3px;margin:9px 0;color:#e0e9e2;font-size:14px;line-height:1.5}
-.open{display:block;text-decoration:none;text-align:center;margin-top:16px;padding:14px 12px;border-radius:10px;background:linear-gradient(135deg,#f4df9f,#d3a743);color:#172316;font-size:15px;font-weight:900}
-.small{font-size:12px;line-height:1.5;color:#c4d5ca;text-align:center;margin:14px 0 0}
-@media(max-width:390px){body{padding:10px 8px 24px}.page{border-radius:22px}.green{padding:22px 19px}.install{padding:19px}.lead{margin-bottom:20px}.linkline{font-size:15px}}
+*{box-sizing:border-box}
+body{margin:0;padding:14px 10px 30px;background:#171717;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.page{width:min(100%,560px);margin:0 auto;border-radius:25px;overflow:hidden;background:#0b3f2e;box-shadow:0 12px 36px #0008}
+.logo{display:block;width:100%;height:auto;background:#fff}
+.intro{padding:23px 22px 20px;background:#0b3f2e}
+h1{font-size:clamp(22px,5.5vw,29px);line-height:1.2;margin:0 0 13px;color:#f6f5ef}
+.lead{font-size:clamp(17px,4.5vw,21px);line-height:1.5;color:#d1dfd5;margin:0}
+.help{font-size:16px;line-height:1.55;color:#e9eee9;margin:15px 0 0}
+.install{padding:21px 18px 25px;background:#0b3f2e;border-top:1px solid #39735b}
+.kicker{text-align:center;font-size:13px;font-weight:bold;letter-spacing:.08em;color:#f0d58f;margin:0 0 13px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{border:2px solid #e3c477;border-radius:12px;background:#f4dfaa;color:#183b2b;padding:15px 8px;font-size:16px;font-weight:800}
+.choice[aria-pressed=true]{outline:3px solid #fff;outline-offset:2px;background:#fff1c9}
+.steps{display:none;margin-top:17px;padding:17px 15px;border:1px solid #d5b45f;border-radius:13px;background:#104b37}
+.steps.show{display:block}
+.steps h2{font:normal 23px Georgia,serif;color:#f3d995;margin:0 0 12px}
+.steps p{font-size:16px;line-height:1.55;color:#f4f4ed;margin:9px 0}
+.number{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;background:#e8ca7d;color:#173b2b;font-weight:bold;margin-right:7px}
+.open{display:block;margin-top:17px;padding:15px 12px;border-radius:11px;text-align:center;text-decoration:none;background:linear-gradient(135deg,#f6e3ad,#d2a746);color:#172c20;font-size:16px;font-weight:900}
+.note{text-align:center;color:#d1dfd5;font-size:13px;line-height:1.5;margin:17px 2px 0}
+@media(max-width:360px){.intro{padding:20px 17px}.install{padding:18px 14px}.choice{font-size:14px}}
 </style>
 </head>
 <body>
 <main class="page">
-<img class="logo" src="../agenda-demo/luciana-bressiano-logo.jpg" alt="Logo Luciana Bressiano — Nail Designer">
-<section class="green">
+<img class="logo" src="../agenda-demo/luciana-bressiano-logo.jpg" alt="Logo dourada Luciana Bressiano — Nail Designer">
+<section class="intro">
 <h1>LB Unhas e Designer — Agende seu horário</h1>
-<p class="lead">Uma novidade preparada com carinho para você! Acesse o aplicativo, conheça os serviços e agende seu horário pelo celular.</p>
-<p class="sub">Para instalar no seu celular, escolha abaixo se você usa Android ou iPhone. Vamos mostrar o passo a passo certinho.</p>
-<div class="linkline"><span class="linkicon">↗</span><span>Instalação do aplicativo LB Unhas e Designer</span></div>
+<p class="lead">Uma novidade preparada com carinho para você!</p>
+<p class="help">Toque na opção do seu celular e siga os passos simples para colocar o aplicativo na tela inicial.</p>
 </section>
 <section class="install">
-<p class="kicker">ESCOLHA O SEU CELULAR</p>
-<div class="platforms">
-<button class="platform" type="button" data-platform="android" aria-pressed="false">ANDROID</button>
-<button class="platform" type="button" data-platform="ios" aria-pressed="false">IPHONE</button>
+<p class="kicker">QUAL É O SEU CELULAR?</p>
+<div class="choices">
+<button class="choice" type="button" data-platform="android" aria-pressed="false">ANDROID</button>
+<button class="choice" type="button" data-platform="ios" aria-pressed="false">IPHONE</button>
 </div>
-<section class="instructions" id="android">
-<h2>Instalar no Android</h2>
-<ol>
-<li>Toque em <b>ABRIR A AGENDA</b> abaixo. Se possível, use o Google Chrome.</li>
-<li>Na página que abrir, toque nos três pontinhos ⋮ do Chrome.</li>
-<li>Escolha <b>“Instalar app”</b> ou <b>“Adicionar à tela inicial”</b> e confirme.</li>
-<li>O ícone da LB Unhas e Designer ficará disponível na tela inicial do seu celular.</li>
-</ol>
-<a class="open" href="./index.html">ABRIR A AGENDA</a>
+<section class="steps" id="android">
+<h2>Como instalar no Android</h2>
+<p><span class="number">1</span>Toque no botão <b>ABRIR O APLICATIVO</b> aqui embaixo. Se puder, abra no Google Chrome.</p>
+<p><span class="number">2</span>Quando a agenda abrir, toque nos <b>três pontinhos ⋮</b> no alto da tela.</p>
+<p><span class="number">3</span>Toque em <b>“Instalar app”</b> ou <b>“Adicionar à tela inicial”</b>.</p>
+<p><span class="number">4</span>Confirme em <b>“Instalar”</b> ou <b>“Adicionar”</b>. Pronto! O ícone ficará na tela do celular.</p>
+<a class="open" href="./index.html">ABRIR O APLICATIVO</a>
 </section>
-<section class="instructions" id="ios">
-<h2>Instalar no iPhone</h2>
-<ol>
-<li>Toque em <b>ABRIR A AGENDA</b> abaixo. Abra o endereço usando o Safari.</li>
-<li>No Safari, toque no botão <b>Compartilhar</b> (quadrado com seta para cima).</li>
-<li>Deslize as opções e escolha <b>“Adicionar à Tela de Início”</b>.</li>
-<li>Toque em <b>Adicionar</b>. O ícone ficará na tela inicial do iPhone.</li>
-</ol>
-<a class="open" href="./index.html">ABRIR A AGENDA NO SAFARI</a>
+<section class="steps" id="ios">
+<h2>Como instalar no iPhone</h2>
+<p><span class="number">1</span>Toque no botão <b>ABRIR O APLICATIVO</b> aqui embaixo. Abra no Safari.</p>
+<p><span class="number">2</span>No Safari, toque no botão <b>Compartilhar</b> (quadrado com uma seta para cima).</p>
+<p><span class="number">3</span>Desça a lista e toque em <b>“Adicionar à Tela de Início”</b>.</p>
+<p><span class="number">4</span>Toque em <b>“Adicionar”</b>. Pronto! O ícone aparecerá na tela inicial do iPhone.</p>
+<a class="open" href="./index.html">ABRIR O APLICATIVO</a>
 </section>
-<p class="small">LB UNHAS E DESIGNER • LUCIANA BRESSIANO — NAIL DESIGNER</p>
+<p class="note">Se precisar, peça ajuda a alguém de confiança. Estamos aqui para facilitar seu agendamento. 💚</p>
 </section>
 </main>
 <script>
 document.querySelectorAll('[data-platform]').forEach(button=>button.addEventListener('click',()=>{
- const platform=button.dataset.platform;
- document.querySelectorAll('[data-platform]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
- document.querySelectorAll('.instructions').forEach(s=>s.classList.toggle('show',s.id===platform));
+ const selected=button.dataset.platform;
+ document.querySelectorAll('[data-platform]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+ document.querySelectorAll('.steps').forEach(section=>section.classList.toggle('show',section.id===selected));
 }));
 </script>
 </body>
