@@ -72,7 +72,7 @@ const agendaDays=['Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','S�
 const ADMIN_PHONE='+5516999943251';
 const SERVICE_PRICES={Feminino:{'Fazer a mão':40,'Fazer o pé':40,'Mão e pé':70},Masculino:{'Fazer a mão':35,'Fazer o pé':35,'Mão e pé':60}};
 function agendaTuesday(base=new Date()){const d=new Date(base);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()-2+7)%7));if(base.getDay()===0||base.getDay()===1||(base.getDay()===6&&base.getHours()>=20))d.setDate(d.getDate()+7);return d}
-let agendaWeek=agendaTuesday(),agendaFilter=0,agendaRecords={},vipRecords={},vipRequests={},adminBookingsRef=null,vipRef=null,requestsRef=null,currentModule='',moduleSearch='',moduleMonth=new Date().toISOString().slice(0,7),adminStarted=false;
+let agendaWeek=agendaTuesday(),agendaFilter=0,agendaRecords={},vipRecords={},vipRequests={},adminBookingsRef=null,vipRef=null,requestsRef=null,currentModule='',moduleSearch='',moduleMonth=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'),adminStarted=false;
 function agendaDate(i){const d=new Date(agendaWeek);d.setDate(d.getDate()+i);return d}
 function agendaDateText(d){return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
 function normalizePhone(v){return String(v||'').replace(/\D/g,'')}
@@ -92,12 +92,9 @@ function vipBookingRef(date,time){return date+'#'+time}
 function hasVipBookingCredit(vip,date,time){return Object.values(vip?.creditHistory||{}).some(h=>h.bookingRef===vipBookingRef(date,time))}
 function paymentButton(key,time,r){
  const phoneKey=normalizePhone(r.phone),vip=vipRecords[phoneKey],vipActive=!!vip?.active&&Number(vip.expiresAt)>Date.now();
- if(vipActive){
-  if(hasVipBookingCredit(vip,key,time))return '<span class="pay-paid">● CRÉDITO VIP UTILIZADO</span>';
-  if(Number(vip.credits||0)>0)return '<button type="button" class="vip-action" data-booking-credit="'+escapeHtml(phoneKey+'|'+key+'|'+time)+'">CONCLUIR ATENDIMENTO • USAR 1 CRÉDITO</button>';
-  return '<span class="pay-pending">VIP SEM CRÉDITOS — COMBINAR PAGAMENTO</span>';
- }
- return r.paymentStatus==='paid'?'<span class="pay-paid">● RECEBIDO</span>':'<button type="button" class="pay-pending" data-pay="'+escapeHtml(key+'|'+time)+'">● REGISTRAR PAGAMENTO</button>';
+ if(vipActive&&hasVipBookingCredit(vip,key,time))return '<span class="pay-paid">● CRÉDITO VIP UTILIZADO</span>';
+ if(vipActive&&Number(vip.credits||0)>0)return '<button type="button" class="vip-action" data-booking-credit="'+escapeHtml(phoneKey+'|'+key+'|'+time)+'">CONCLUIR ATENDIMENTO • USAR 1 CRÉDITO</button>';
+ return (vipActive?'<span class="pay-pending">VIP SEM CRÉDITOS</span> ':'')+(r.paymentStatus==='paid'?'<span class="pay-paid">● RECEBIDO</span>':'<button type="button" class="pay-pending" data-pay="'+escapeHtml(key+'|'+time)+'">● REGISTRAR PAGAMENTO</button>');
 }
 function appointmentCard(key,time,r){
  const phone=String(r.phone||''),vip=!!vipRecords[normalizePhone(phone)]?.active&&Number(vipRecords[normalizePhone(phone)]?.expiresAt)>Date.now(),amount=servicePrice(r);
