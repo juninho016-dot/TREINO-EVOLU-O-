@@ -27,7 +27,7 @@
 </section>
 <section id="dashboard" class="hidden">
 <div class="hero"><div class="eyebrow">PAINEL LB • ÁREA PROFISSIONAL</div><h1>Olá, Luciana.</h1><div class="muted">Sua semana organizada em um só lugar.</div></div>
-<section class="notification-box" aria-live="polite"><h3>Novos agendamentos <span class="notification-count" id="newBookingCount">0</span></h3><p>Quando uma cliente reservar, o painel avisa aqui com nome, serviço, dia e horário. Para aviso imediato, mantenha o painel aberto.</p><div class="notification-actions"><button type="button" id="enableNotifications">ATIVAR AVISOS</button><span class="muted" id="notificationPermission" style="font-size:11px">Avisos do navegador não ativados</span></div><div class="notification-latest" id="latestBookingNotice">Nenhum novo agendamento nesta sessão.</div></section><div class="agenda-head"><div><div class="eyebrow">AGENDA DA SEMANA</div><h2 id="agendaWeekLabel">Terça a sábado</h2><div class="muted" style="font-size:12px">Veja todos os horários, inclusive os marcados com vários dias de antecedência.</div></div><div class="agenda-tools"><button id="prevWeek" type="button">← Semana anterior</button><button id="nextWeek" type="button">Próxima semana →</button></div></div>
+<section class="notification-box" aria-live="polite"><h3>Novos agendamentos <span class="notification-count" id="newBookingCount">0</span></h3><p>Quando uma cliente reservar, você recebe nome, serviço, dia e horário. Ative o push uma vez para receber mesmo com o painel fechado.</p><div class="notification-actions"><button type="button" id="enableNotifications">ATIVAR AVISOS NO CELULAR</button><span class="muted" id="notificationPermission" style="font-size:11px">Avisos do navegador não ativados</span></div><div class="notification-latest" id="latestBookingNotice">Nenhum novo agendamento nesta sessão.</div></section><div class="agenda-head"><div><div class="eyebrow">AGENDA DA SEMANA</div><h2 id="agendaWeekLabel">Terça a sábado</h2><div class="muted" style="font-size:12px">Veja todos os horários, inclusive os marcados com vários dias de antecedência.</div></div><div class="agenda-tools"><button id="prevWeek" type="button">← Semana anterior</button><button id="nextWeek" type="button">Próxima semana →</button></div></div>
 <div class="week-tabs"><button class="week-tab active" data-day="0">TER<small>—</small></button><button class="week-tab" data-day="1">QUA<small>—</small></button><button class="week-tab" data-day="2">QUI<small>—</small></button><button class="week-tab" data-day="3">SEX<small>—</small></button><button class="week-tab" data-day="4">SÁB<small>—</small></button></div>
 <div class="agenda-day-title"><h3 id="agendaDayTitle">Terça-feira</h3><span class="status-tag" id="agendaCount">Aguardando conexão</span></div>
 <div class="agenda-day-title"><h3>A receber no atendimento</h3></div>
@@ -61,10 +61,14 @@ if ('serviceWorker' in navigator) {
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyBESpeE799zOInMruGjY5zLaws9-onrmjQ",authDomain:"lc-unhas-e-beleza.firebaseapp.com",databaseURL:"https://lc-unhas-e-beleza-default-rtdb.firebaseio.com",projectId:"lc-unhas-e-beleza",storageBucket:"lc-unhas-e-beleza.firebasestorage.app",messagingSenderId:"106759798211",appId:"1:106759798211:web:750963493770a1fa431176",measurementId:"G-XNVDY8KS2R"};
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.database();let confirmation=null,recaptcha=null;
+const auth=firebase.auth(),db=firebase.database(),messaging=firebase.messaging();let confirmation=null,recaptcha=null;
+const FCM_VAPID_KEY="COLE_A_CHAVE_PUBLICA_VAPID_AQUI";
+const pushFunctions=firebase.app().functions("southamerica-east1");
 const $=id=>document.getElementById(id);
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function status(message){$('loginStatus').textContent=message}
@@ -96,16 +100,30 @@ function showNewBookingNotice(r){
  const message='Novo agendamento: '+(r.name||'Cliente')+' • '+(r.service||'Serviço')+' • '+date+' às '+r.time;
  $('latestBookingNotice').textContent=message;
  if('Notification' in window&&Notification.permission==='granted'){
-  try{new Notification('Novo agendamento • Painel LB',{body:(r.name||'Cliente')+' — '+(r.service||'Serviço')+' em '+date+' às '+r.time,icon:'../agenda-demo/Monograma%20Dourado%20de%20Nail%20Designer.png'})}catch(e){console.warn(e)}
+  const options={body:(r.name||'Cliente')+' — '+(r.service||'Serviço')+' em '+date+' às '+r.time,icon:'../agenda-demo/Monograma%20Dourado%20de%20Nail%20Designer.png',tag:'lb-booking-'+r.date+'-'+r.time};
+  navigator.serviceWorker.ready.then(reg=>reg.showNotification('Novo agendamento • Painel LB',options)).catch(()=>{try{new Notification('Novo agendamento • Painel LB',options)}catch(e){console.warn(e)}});
  }
 }
 $('enableNotifications').onclick=async()=>{
  const label=$('notificationPermission');
- if(!('Notification' in window)){label.textContent='Este navegador não oferece avisos.';return}
- try{const permission=await Notification.requestPermission();label.textContent=permission==='granted'?'Avisos ativados neste navegador.':'Permissão não concedida.'}
- catch(e){label.textContent='Não foi possível ativar os avisos.'}
+ if(!('Notification' in window)||!('serviceWorker' in navigator)){label.textContent='Este navegador não oferece notificações push.';return}
+ if(FCM_VAPID_KEY==='COLE_A_CHAVE_PUBLICA_VAPID_AQUI'){label.textContent='Falta configurar a chave pública VAPID no Firebase para ativar avisos com o painel fechado.';return}
+ const user=auth.currentUser;
+ if(!user||user.phoneNumber!==ADMIN_PHONE){label.textContent='Entre no painel com o telefone autorizado da Luciana.';return}
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted'){label.textContent='Permissão de notificação não concedida.';return}
+  const registration=await navigator.serviceWorker.ready;
+  const token=await messaging.getToken({vapidKey:FCM_VAPID_KEY,serviceWorkerRegistration:registration});
+  if(!token)throw new Error('O Firebase não retornou um token para este aparelho.');
+  await pushFunctions.httpsCallable('registerAdminPushToken')({token,platform:/iPhone|iPad|iPod/.test(navigator.userAgent)?'ios-pwa':'web'});
+  label.textContent='Avisos push ativados neste aparelho. Você pode fechar o painel.';
+ }catch(e){
+  console.error('Falha ao ativar push:',e);
+  label.textContent='Não foi possível ativar: '+(e.code||e.message||'verifique a configuração do Firebase');
+ }
 };
-if('Notification' in window)$('notificationPermission').textContent=Notification.permission==='granted'?'Avisos ativados neste navegador':'Avisos do navegador não ativados';
+if('Notification' in window)$('notificationPermission').textContent=Notification.permission==='granted'?'Permissão concedida — ative o push neste aparelho':'Avisos do navegador ainda não ativados';
 function startAdminAgenda(){
  if(adminStarted)return;adminStarted=true;
  adminBookingsRef=db.ref('adminBookings');adminBookingsRef.on('value',snap=>{
