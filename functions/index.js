@@ -307,7 +307,7 @@ exports.registerAdminPushToken = onCall({
 
 exports.notifyAdminNewBooking = onValueCreated({
   ref: "/adminBookings/{date}/{time}",
-  region: "southamerica-east1",
+  region: "us-central1",
   timeoutSeconds: 60,
   memory: "256MiB",
 }, async (event) => {
