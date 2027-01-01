@@ -46,7 +46,7 @@
 <section id="moduleView" class="hidden card" style="margin-top:22px">
  <button id="back" class="btn secondary" style="width:auto;margin:0 0 15px">← VOLTAR AO PAINEL</button>
  <div class="eyebrow">GERENCIAMENTO</div><h1 id="moduleTitle" style="font:400 25px Georgia,serif"></h1>
- <p class="muted" id="moduleText" style="font-size:13px">Esta área será conectada aos dados protegidos do Firebase na próxima etapa.</p>
+ <p class="muted" id="moduleText" style="font-size:13px">Dados atualizados diretamente do Firebase.</p><div id="moduleContent" class="agenda-list"></div>
 </section>
 <div class="footer">LB UNHAS DESIGNER E BELEZA • PAINEL ADMINISTRATIVO</div>
 </main>
@@ -58,6 +58,7 @@ const firebaseConfig={apiKey:"AIzaSyBESpeE799zOInMruGjY5zLaws9-onrmjQ",authDomai
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.database();let confirmation=null,recaptcha=null;
 const $=id=>document.getElementById(id);
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function status(message){$('loginStatus').textContent=message}
 function showDashboard(){ $('loginView').classList.add('hidden');$('dashboard').classList.remove('hidden');$('moduleView').classList.add('hidden'); }
 auth.onAuthStateChanged(user=>{if(user){if(user.phoneNumber!=='+5516999943251'){status('Este número não está autorizado para o painel.');auth.signOut();return}showDashboard();startAdminAgenda()}else{$('dashboard').classList.add('hidden');$('loginView').classList.remove('hidden')}});
@@ -77,9 +78,9 @@ function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2
 function startAdminAgenda(){
   agendaRefs.forEach(r=>r.off());agendaRefs=[];
   if(vipRef)vipRef.off();if(requestsRef)requestsRef.off();
-  for(let i=0;i<5;i++){const key=dateKey(agendaDate(i)),ref=db.ref('adminBookings/'+key);agendaRefs.push(ref);ref.on('value',snap=>{agendaRecords[key]=snap.val()||{};renderAgenda()},err=>{$('agendaCount').textContent='Falha ao carregar';$('agendaList').innerHTML='<div class="agenda-empty">Não foi possível acessar a agenda. Confira as regras do Firebase.</div>'})}
-  vipRef=db.ref('vipCustomers');vipRef.on('value',snap=>{vipRecords=snap.val()||{};renderAgenda();renderVipAdmin()},err=>console.error('Falha ao ler VIP',err));
-  requestsRef=db.ref('vipRequests');requestsRef.on('value',snap=>{vipRequests=snap.val()||{};renderVipAdmin()},err=>console.error('Falha ao ler pedidos VIP',err));
+  for(let i=0;i<5;i++){const key=dateKey(agendaDate(i)),ref=db.ref('adminBookings/'+key);agendaRefs.push(ref);ref.on('value',snap=>{agendaRecords[key]=snap.val()||{};renderAgenda();if(currentModule)renderModule(currentModule)},err=>{$('agendaCount').textContent='Falha ao carregar';$('agendaList').innerHTML='<div class="agenda-empty">Não foi possível acessar a agenda. Confira as regras do Firebase.</div>'})}
+  vipRef=db.ref('vipCustomers');vipRef.on('value',snap=>{vipRecords=snap.val()||{};renderAgenda();renderVipAdmin();if(currentModule)renderModule(currentModule)},err=>console.error('Falha ao ler VIP',err));
+  requestsRef=db.ref('vipRequests');requestsRef.on('value',snap=>{vipRequests=snap.val()||{};renderVipAdmin();if(currentModule)renderModule(currentModule)},err=>console.error('Falha ao ler pedidos VIP',err));
 }
 function paymentButton(key,time,r){
  const paid=r.paymentStatus==='paid';
@@ -154,7 +155,55 @@ $('prevWeek').onclick=()=>{agendaWeek.setDate(agendaWeek.getDate()-7);startAdmin
 $('nextWeek').onclick=()=>{agendaWeek.setDate(agendaWeek.getDate()+7);startAdminAgenda();renderAgenda()};
 
 renderAgenda();
-document.querySelectorAll('[data-module]').forEach(el=>el.onclick=()=>{$('dashboard').classList.add('hidden');$('moduleView').classList.remove('hidden');$('moduleTitle').textContent=el.dataset.module;$('moduleText').textContent='Esta área está sendo preparada. A agenda, pagamentos e controle VIP ficam disponíveis diretamente no painel principal.'});
+
+let currentModule='';
+function weekAppointments(){
+ const rows=[];
+ Object.entries(agendaRecords||{}).forEach(([date,items])=>Object.entries(items||{}).forEach(([time,r])=>rows.push({date,time,...r})));
+ return rows.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+}
+function whatsappUrl(phone,message){
+ const digits=normalizePhone(phone);if(!digits)return '';
+ const full=digits.startsWith('55')?digits:'55'+digits;
+ return 'https://wa.me/'+full+'?text='+encodeURIComponent(message||'Olá! Tudo bem? Aqui é a Luciana, da LB Unhas e Designer.');
+}
+function moduleCard(title,meta,action){
+ return '<article class="vip-card-admin"><div class="vip-name">'+escapeHtml(title)+'</div><div class="vip-meta">'+meta+'</div>'+(action?'<div class="vip-actions">'+action+'</div>':'')+'</article>';
+}
+function renderModule(name){
+ const root=$('moduleContent');if(!root)return;
+ const rows=weekAppointments(),html=[];
+ if(name==='Clientes normais'){
+  const map={};rows.filter(r=>!vipRecords[normalizePhone(r.phone)]?.active).forEach(r=>{const k=normalizePhone(r.phone)||r.name;if(!map[k]||map[k].date<r.date)map[k]=r});
+  Object.values(map).forEach(r=>html.push(moduleCard(r.name||'Cliente sem nome','WhatsApp: '+escapeHtml(r.phone||'Não informado')+'<br>Último agendamento nesta semana: '+escapeHtml(r.date)+' às '+escapeHtml(r.time)+'<br>Serviço: '+escapeHtml(r.service||'Não informado'),r.phone?'<a class="vip-action" target="_blank" rel="noopener" href="'+whatsappUrl(r.phone,'Olá, '+(r.name||'')+'! Aqui é a Luciana, da LB Unhas e Designer. Tudo bem?')+'">ABRIR WHATSAPP</a>':'')));
+  $('moduleText').textContent='Clientes identificadas nos agendamentos carregados da semana atual.';
+ }else if(name==='Clientes VIP'){
+  Object.entries(vipRequests||{}).forEach(([id,r])=>{if(r.paymentStatus!=='paid')html.push(moduleCard(r.name||'Cliente VIP','WhatsApp: '+escapeHtml(r.phone||'')+'<br>Plano: R$ 190,00 • 6 créditos • 30 dias<br>Status: <span class="pay-pending">PENDENTE</span>','<button class="pay-pending" data-module-vippay="'+escapeHtml(id)+'">CONFIRMAR PIX NO PAINEL</button>'))});
+  Object.entries(vipRecords||{}).forEach(([phone,r])=>html.push(moduleCard(r.name||'Cliente VIP','WhatsApp: '+escapeHtml(r.phone||phone)+'<br>Créditos restantes: <b class="credit-green">'+Number(r.credits||0)+' / 6</b><br>Validade: '+(r.expiresAt?escapeHtml(new Date(r.expiresAt).toLocaleDateString('pt-BR')):'Não informada')+'<br>Status: '+(Number(r.expiresAt)>Date.now()&&r.active?'ATIVO':'VENCIDO OU INATIVO'),r.phone?'<a class="vip-action" target="_blank" rel="noopener" href="'+whatsappUrl(r.phone,'Olá, '+(r.name||'')+'! Aqui é a Luciana, da LB Unhas e Designer.')+'">ABRIR WHATSAPP</a>':'')));
+  $('moduleText').textContent='Pedidos pendentes e planos VIP registrados no Firebase.';
+ }else if(name==='Financeiro'){
+  const paid=rows.filter(r=>r.paymentStatus==='paid').length,waiting=rows.length-paid,vipPending=Object.values(vipRequests||{}).filter(r=>r.paymentStatus!=='paid').length,vipPaid=Object.values(vipRequests||{}).filter(r=>r.paymentStatus==='paid').length;
+  html.push(moduleCard('Atendimentos normais','Total na semana: <b>'+rows.length+'</b><br>Pagamentos registrados: <b class="credit-green">'+paid+'</b><br>Aguardando recebimento na hora: <b>'+waiting+'</b>'));
+  html.push(moduleCard('Planos VIP','Pedidos aguardando conferência do Pix: <b>'+vipPending+'</b><br>Pedidos confirmados: <b class="credit-green">'+vipPaid+'</b><br>Valor por plano: R$ 190,00'));
+  $('moduleText').textContent='Resumo de recebimentos com base nos registros do Firebase. Agendamentos normais são pagos presencialmente na hora.';
+ }else if(name==='WhatsApp'){
+  const map={};rows.forEach(r=>{const k=normalizePhone(r.phone);if(k&&!map[k])map[k]=r});
+  Object.values(map).forEach(r=>html.push(moduleCard(r.name||'Cliente','WhatsApp: '+escapeHtml(r.phone)+'<br>Serviço: '+escapeHtml(r.service||'Não informado'),'<a class="vip-action" target="_blank" rel="noopener" href="'+whatsappUrl(r.phone,'Olá, '+(r.name||'')+'! Aqui é a Luciana, da LB Unhas e Designer.')+'">CONVERSAR NO WHATSAPP</a>')));
+  Object.values(vipRequests||{}).forEach(r=>{const k=normalizePhone(r.phone);if(k&&!map[k]){map[k]=r;html.push(moduleCard(r.name||'Cliente VIP','Pedido VIP • '+(r.paymentStatus==='paid'?'Pago':'Pendente')+'<br>WhatsApp: '+escapeHtml(r.phone||''),'<a class="vip-action" target="_blank" rel="noopener" href="'+whatsappUrl(r.phone,'Olá, '+(r.name||'')+'! Aqui é a Luciana, da LB Unhas e Designer.')+'">CONVERSAR NO WHATSAPP</a>'))}});
+  $('moduleText').textContent='Atalhos de conversa para os contatos encontrados nos agendamentos e pedidos VIP.';
+ }else if(name==='Relatórios'){
+  const normal=rows.filter(r=>!vipRecords[normalizePhone(r.phone)]?.active).length,vipBookings=rows.length-normal,paid=rows.filter(r=>r.paymentStatus==='paid').length;
+  const active=Object.values(vipRecords||{}).filter(r=>r.active&&Number(r.expiresAt)>Date.now()),pending=Object.values(vipRequests||{}).filter(r=>r.paymentStatus!=='paid');
+  const credits=active.reduce((n,r)=>n+Number(r.credits||0),0);
+  html.push(moduleCard('Resumo da semana','Agendamentos: <b>'+rows.length+'</b><br>Clientes normais: <b>'+normal+'</b><br>Atendimentos VIP: <b>'+vipBookings+'</b><br>Recebimentos normais registrados: <b class="credit-green">'+paid+'</b>'));
+  html.push(moduleCard('Resumo VIP','Planos ativos: <b>'+active.length+'</b><br>Pedidos pendentes: <b>'+pending.length+'</b><br>Créditos disponíveis somados: <b class="credit-green">'+credits+'</b>'));
+  $('moduleText').textContent='Relatório calculado a partir dos dados disponíveis no Firebase e da semana exibida na agenda.';
+ }
+ root.innerHTML=html.length?html.join(''):'<div class="agenda-empty">Ainda não há registros para exibir nesta área.</div>';
+ document.querySelectorAll('[data-module-vippay]').forEach(btn=>btn.onclick=async()=>{const id=btn.dataset.moduleVippay;const original=$('dashboard');$('moduleView').classList.add('hidden');original.classList.remove('hidden');const target=document.querySelector('[data-vippay="'+CSS.escape(id)+'"]');if(target)target.click();else alert('Pedido VIP não encontrado na lista principal.');});
+}
+function openModule(name){currentModule=name;$('dashboard').classList.add('hidden');$('moduleView').classList.remove('hidden');$('moduleTitle').textContent=name;renderModule(name);}
+document.querySelectorAll('[data-module]').forEach(el=>el.onclick=()=>openModule(el.dataset.module));
 $('back').onclick=()=>{$('moduleView').classList.add('hidden');$('dashboard').classList.remove('hidden')};
 $('signOut').onclick=()=>auth.signOut();
 </script>
