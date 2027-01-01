@@ -12,8 +12,10 @@ firebase.initializeApp({
   measurementId: "G-XNVDY8KS2R"
 });
 
-const messaging = firebase.messaging();
-messaging.onBackgroundMessage(payload => {
+firebase.messaging.isSupported().then(supported => {
+  if (!supported) return;
+  const messaging = firebase.messaging();
+  messaging.onBackgroundMessage(payload => {
   const data = payload.data || {};
   const title = data.title || "Novo agendamento • Painel LB";
   const options = {
@@ -23,7 +25,10 @@ messaging.onBackgroundMessage(payload => {
     tag: data.date && data.time ? "lb-booking-" + data.date + "-" + data.time : "lb-new-booking",
     data: { url: data.url || "./admin.html" }
   };
-  return self.registration.showNotification(title, options);
+    return self.registration.showNotification(title, options);
+  });
+}).catch(error => {
+  console.warn("Firebase Messaging não está disponível neste navegador.", error);
 });
 
 self.addEventListener("notificationclick", event => {
