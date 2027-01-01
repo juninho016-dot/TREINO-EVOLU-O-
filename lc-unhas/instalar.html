@@ -1,81 +1,108 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080808">
-<meta name="description" content="Aprenda a instalar o aplicativo LB Unhas e Designer no Android ou iPhone.">
-<title>LB Unhas e Designer | Instalar aplicativo</title>
-<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="Uma novidade especial da LB Unhas e Designer: instale sua agenda no celular e tenha seus agendamentos sempre à mão.">
+<title>Uma novidade especial | LB Unhas e Designer</title>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="LB Unhas e Designer">
-<meta property="og:title" content="LB Unhas e Designer — Instale o aplicativo">
-<meta property="og:description" content="Escolha Android ou iPhone e siga o passo a passo para instalar sua agenda.">
+<meta property="og:title" content="Uma novidade especial chegou! | LB Unhas e Designer">
+<meta property="og:description" content="Sua experiência de agendamento ficou ainda mais prática. Conheça e instale sua agenda no celular.">
 <meta property="og:image" content="https://juninho016-dot.github.io/TREINO-EVOLU-O-/agenda-demo/luciana-bressiano-logo.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://juninho016-dot.github.io/TREINO-EVOLU-O-/agenda-demo/luciana-bressiano-logo.jpg">
 <style>
-:root{--black:#080808;--panel:#121212;--gold:#d5ad58;--gold-light:#f2d98e;--gold-dark:#8d6828;--cream:#f7edcf}
+:root{--bg:#080808;--panel:#11100e;--gold:#d9b568;--light:#f7e6b8;--muted:#c4b58f;--line:#72552a}
 *{box-sizing:border-box}
-body{margin:0;padding:18px 12px 34px;background:radial-gradient(ellipse at top,#242019 0,#101010 38%,#050505 100%);font-family:Arial,Helvetica,sans-serif;color:var(--cream)}
-.page{max-width:560px;margin:0 auto;background:var(--black);border:1px solid var(--gold-dark);border-radius:22px;overflow:hidden;box-shadow:0 18px 55px #000b}
-.logo{display:block;width:100%;height:auto;background:#fff}
-.brand{padding:24px 22px 22px;text-align:center;border-bottom:1px solid #725522;background:linear-gradient(180deg,#15120d,#080808)}
-.eyebrow{margin:0 0 9px;color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
-h1{margin:0;color:var(--gold-light);font:normal clamp(25px,6vw,32px)/1.16 Georgia,serif}
-.lead{margin:12px 0 0;color:#e7d5a8;font-size:16px;line-height:1.55}\n.welcome{margin:15px auto 0;max-width:440px;padding:13px 14px;border:1px solid #6f5428;border-radius:12px;background:linear-gradient(145deg,#1b1710,#100e0b);color:#f0dfb5;font-size:14px;line-height:1.65}\n.heart{color:#e5bd69;font-size:19px;vertical-align:-1px}
-.instruction{padding:23px 18px 25px}
-.question{text-align:center;color:var(--gold-light);font:normal 21px Georgia,serif;margin:0 0 7px}
-.sub{text-align:center;color:#cdbb8c;font-size:14px;line-height:1.5;margin:0 0 18px}
+body{margin:0;padding:18px 12px 36px;background:radial-gradient(ellipse at 50% -10%,#40301a 0,#17130d 25%,#090909 60%,#050505 100%);font-family:Arial,Helvetica,sans-serif;color:#f6ecd4}
+.page{max-width:590px;margin:0 auto;border:1px solid #97743b;border-radius:25px;overflow:hidden;background:#090909;box-shadow:0 24px 80px #000c,0 0 38px #d9b56812}
+.hero{position:relative;text-align:center;padding:0 22px 28px;background:linear-gradient(180deg,#15120d,#090909)}
+.logo-wrap{padding:0;margin:0 -22px 22px;background:#fff}
+.logo{display:block;width:100%;height:auto}
+.kicker{display:inline-block;margin:0 auto 14px;padding:8px 13px;border:1px solid #80632f;border-radius:99px;color:var(--gold);font-size:10px;font-weight:800;letter-spacing:.19em;text-transform:uppercase;background:#17130d}
+h1{margin:0;color:var(--light);font:normal clamp(31px,8vw,45px)/1.08 Georgia,serif;letter-spacing:-.035em}
+h1 em{display:block;margin-top:5px;color:var(--gold);font-style:normal}
+.heart{color:#e5bd69;font-size:.9em}
+.hero-copy{max-width:440px;margin:16px auto 0;color:#e5d7b5;font-size:15px;line-height:1.7}
+.spark{color:var(--gold);font-size:18px}
+.ribbon{margin:0;padding:15px 20px;text-align:center;border-top:1px solid #5e4825;border-bottom:1px solid #5e4825;background:linear-gradient(90deg,#1b160d,#302315,#1b160d);color:#f4dfad;font:italic 16px Georgia,serif;line-height:1.5}
+.content{padding:26px 19px 27px}
+.section-title{margin:0;text-align:center;color:var(--light);font:normal 25px Georgia,serif}
+.section-copy{margin:9px auto 20px;max-width:440px;text-align:center;color:var(--muted);font-size:14px;line-height:1.65}
+.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 0 27px}
+.benefit{min-height:112px;padding:14px 8px 12px;text-align:center;border:1px solid #4d3b20;border-radius:13px;background:linear-gradient(150deg,#1b1812,#0e0e0d)}
+.benefit .ico{display:block;margin-bottom:8px;color:var(--gold);font-size:23px}
+.benefit b{display:block;color:#f2dfb2;font-size:12px;line-height:1.35}
+.benefit small{display:block;margin-top:5px;color:#bcae8b;font-size:10px;line-height:1.4}
+.choose-title{margin:0;text-align:center;color:var(--light);font:normal 24px Georgia,serif}
+.choose-copy{margin:8px 0 17px;text-align:center;color:var(--muted);font-size:13px;line-height:1.55}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.choice{min-height:104px;border:1px solid var(--gold);border-radius:14px;background:linear-gradient(145deg,#242019,#101010);color:var(--gold-light);padding:14px 8px;font-size:15px;font-weight:800;letter-spacing:.06em;box-shadow:inset 0 0 0 1px #ffffff08}
-.choice .device{display:block;font-size:27px;margin-bottom:8px;color:var(--gold)}
-.choice small{display:block;margin-top:5px;color:#d4c49e;font-size:11px;font-weight:500;letter-spacing:0}
-.choice[aria-pressed=true]{background:linear-gradient(145deg,#4a3717,#21190c);outline:2px solid var(--gold-light);outline-offset:2px}
-.steps{display:none;margin-top:20px;padding:19px 16px;border:1px solid var(--gold-dark);border-radius:15px;background:linear-gradient(160deg,#191713,#0c0c0c)}
-.steps.show{display:block}
-.steps h2{margin:0 0 15px;color:var(--gold-light);font:normal 23px Georgia,serif;text-align:center}
-.step{display:flex;gap:11px;align-items:flex-start;margin:13px 0;color:#f0dfb5;font-size:15px;line-height:1.55}
-.num{flex:0 0 27px;height:27px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f2d98e,#b48632);color:#100d07;font-weight:900}
-.step b{color:#ffe6a2}
-.open{display:block;margin-top:19px;padding:15px 12px;border:1px solid #f3d98e;border-radius:10px;text-align:center;text-decoration:none;background:linear-gradient(110deg,#f2d98e,#c2943d);color:#100d07;font-size:15px;font-weight:900;letter-spacing:.045em;box-shadow:0 5px 16px #0008}
-.note{margin:19px 2px 0;text-align:center;color:#bda978;font-size:12px;line-height:1.6}
-.footer{border-top:1px solid #4f3b1b;padding:14px;text-align:center;color:#8f794b;font-size:11px;letter-spacing:.12em}
-@media(max-width:360px){body{padding:8px}.brand{padding:20px 15px}.instruction{padding:20px 12px}.choice{font-size:13px}}
+.choice{min-height:120px;border:1px solid var(--gold);border-radius:15px;background:linear-gradient(145deg,#272117,#11100d);color:var(--light);padding:15px 9px;font-size:15px;font-weight:900;letter-spacing:.07em;box-shadow:inset 0 0 0 1px #ffffff08;cursor:pointer}
+.choice .device{display:block;font-size:30px;margin-bottom:9px;color:var(--gold)}
+.choice small{display:block;margin-top:6px;color:#d2c29c;font-size:11px;font-weight:500;letter-spacing:0;line-height:1.4}
+.choice[aria-pressed=true]{background:linear-gradient(145deg,#5a421b,#241a0c);outline:2px solid var(--gold-light);outline-offset:2px}
+.steps{display:none;margin-top:21px;padding:19px 15px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,#1b1914,#0d0d0c)}
+.steps.show{display:block;animation:appear .28s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.steps h3{margin:0 0 15px;text-align:center;color:var(--light);font:normal 22px Georgia,serif}
+.step{display:flex;gap:11px;align-items:flex-start;margin:13px 0;color:#f0e2c2;font-size:14px;line-height:1.6}
+.num{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f5df9f,#b88936);color:#100d07;font-weight:900}
+.step b{color:#ffe4a1}
+.open{display:block;margin-top:20px;padding:16px 12px;border:1px solid #f3d98e;border-radius:11px;text-align:center;text-decoration:none;background:linear-gradient(110deg,#f5df9f,#c2943d);color:#100d07;font-size:14px;font-weight:900;letter-spacing:.055em;box-shadow:0 6px 18px #0009}
+.open:active,.choice:active{transform:scale(.99)}
+.tip{margin:20px 2px 0;padding:14px;border:1px dashed #71572c;border-radius:12px;text-align:center;color:#d6c59f;font-size:12px;line-height:1.65;background:#15120c}
+.tip b{color:var(--gold-light)}
+.footer{border-top:1px solid #4f3b1b;padding:17px 12px;text-align:center;color:#a38a58;font-size:10px;letter-spacing:.16em}
+.footer span{display:block;margin-top:6px;color:#776746;font-size:10px;letter-spacing:.04em}
+@media(max-width:380px){body{padding:8px}.hero{padding-left:16px;padding-right:16px}.logo-wrap{margin-left:-16px;margin-right:-16px}.content{padding:22px 12px}.benefits{gap:6px}.benefit{padding-left:5px;padding-right:5px}.benefit b{font-size:11px}.benefit small{font-size:9px}.choice{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main class="page">
-<img class="logo" src="../agenda-demo/luciana-bressiano-logo.jpg" alt="Logo original Luciana Bressiano — Nail Designer">
-<header class="brand">
-<p class="eyebrow">SEU APLICATIVO DE AGENDAMENTO</p>
-<h1>Tenha sua agenda<br>sempre à mão</h1>
-<p class="lead">Instale o aplicativo no seu celular em poucos passos.</p>\n<p class="welcome"><span class="heart">♥</span> Preparamos tudo com carinho para deixar seu agendamento mais fácil! Escolha o tipo do seu celular, siga as orientações e coloque a agenda na tela inicial. Assim, você poderá voltar sempre que quiser para conferir os horários e cuidar do seu momento de beleza.</p>
+<header class="hero">
+<div class="logo-wrap"><img class="logo" src="../agenda-demo/luciana-bressiano-logo.jpg" alt="Logo original Luciana Bressiano — Nail Designer"></div>
+<p class="kicker">Uma novidade preparada com carinho</p>
+<h1>Seu momento de beleza,<em>agora mais pertinho. <span class="heart">♥</span></em></h1>
+<p class="hero-copy">A LB Unhas e Designer está de novidade! Sua agenda ganhou um jeitinho ainda mais prático de estar sempre com você. Uma experiência renovada, pensada para facilitar seus agendamentos e deixar tudo mais simples.</p>
 </header>
-<section class="instruction">
-<h2 class="question">Vamos instalar sua agenda? <span class="heart">♥</span></h2>
-<p class="sub">Escolha uma opção abaixo para ver as instruções certinhas.</p>
+<p class="ribbon">“Mais praticidade no seu dia, mais carinho em cada detalhe.”</p>
+<section class="content">
+<h2 class="section-title">Sua agenda na palma da mão <span class="heart">♥</span></h2>
+<p class="section-copy">Adicione o aplicativo à tela inicial do celular e tenha um acesso fácil sempre que quiser agendar seu próximo cuidado especial.</p>
+<div class="benefits">
+<div class="benefit"><span class="ico">✧</span><b>Mais praticidade</b><small>Acesse sua agenda direto pelo celular.</small></div>
+<div class="benefit"><span class="ico">♡</span><b>Do seu jeitinho</b><small>Uma experiência simples e acolhedora.</small></div>
+<div class="benefit"><span class="ico">⌂</span><b>Sempre à mão</b><small>Um ícone na tela inicial para facilitar.</small></div>
+</div>
+<h2 class="choose-title">Vamos deixar tudo prontinho?</h2>
+<p class="choose-copy">Escolha o seu aparelho. Vamos mostrar o passo a passo, sem complicação. É rapidinho!</p>
 <div class="choices">
 <button class="choice" type="button" data-platform="android" aria-pressed="false"><span class="device">▣</span>ANDROID<small>Samsung, Motorola, Xiaomi e outros</small></button>
-<button class="choice" type="button" data-platform="ios" aria-pressed="false"><span class="device">▯</span>IPHONE<small>Sistema iOS da Apple</small></button>
+<button class="choice" type="button" data-platform="ios" aria-pressed="false"><span class="device">▯</span>IPHONE<small>Todos os modelos com iOS</small></button>
 </div>
 <section class="steps" id="android">
-<h2>Instalar no Android</h2>
-<div class="step"><span class="num">1</span><span>Toque em <b>ABRIR A AGENDA</b> abaixo. Se aparecer a opção, escolha abrir no Google Chrome.</span></div>
-<div class="step"><span class="num">2</span><span>Na agenda, toque nos <b>três pontinhos ⋮</b> no canto de cima do Chrome.</span></div>
-<div class="step"><span class="num">3</span><span>Escolha <b>“Instalar app”</b> ou <b>“Adicionar à tela inicial”</b>.</span></div>
-<div class="step"><span class="num">4</span><span>Toque em <b>“Instalar”</b> ou <b>“Adicionar”</b>. Pronto! O ícone da agenda ficará na tela do celular.</span></div>
-<a class="open" href="./index.html">ABRIR A AGENDA</a>
+<h3>Como instalar no Android</h3>
+<div class="step"><span class="num">1</span><span>Toque no botão <b>ABRIR MINHA AGENDA</b> abaixo. Se necessário, abra o link no <b>Google Chrome</b>.</span></div>
+<div class="step"><span class="num">2</span><span>Na página da agenda, toque nos <b>três pontinhos ⋮</b> no canto superior do Chrome.</span></div>
+<div class="step"><span class="num">3</span><span>Procure a opção <b>“Instalar app”</b> ou <b>“Adicionar à tela inicial”</b> e toque nela.</span></div>
+<div class="step"><span class="num">4</span><span>Confirme em <b>“Instalar”</b> ou <b>“Adicionar”</b>. Prontinho! O ícone da LB Unhas e Designer ficará na tela inicial do seu celular.</span></div>
+<a class="open" href="./index.html">ABRIR MINHA AGENDA</a>
 </section>
 <section class="steps" id="ios">
-<h2>Instalar no iPhone (iOS)</h2>
-<div class="step"><span class="num">1</span><span>Toque em <b>ABRIR A AGENDA</b> abaixo. Abra o link no navegador Safari.</span></div>
-<div class="step"><span class="num">2</span><span>No Safari, toque em <b>Compartilhar</b> — o quadrado com uma seta para cima.</span></div>
-<div class="step"><span class="num">3</span><span>Na lista, procure e toque em <b>“Adicionar à Tela de Início”</b>. Se não aparecer, role a lista para baixo.</span></div>
-<div class="step"><span class="num">4</span><span>Toque em <b>“Adicionar”</b>. Pronto! O ícone da agenda aparecerá na tela inicial do iPhone.</span></div>
-<a class="open" href="./index.html">ABRIR A AGENDA</a>
+<h3>Como instalar no iPhone</h3>
+<div class="step"><span class="num">1</span><span>Toque no botão <b>ABRIR MINHA AGENDA</b> abaixo. Para instalar, abra o link pelo navegador <b>Safari</b>.</span></div>
+<div class="step"><span class="num">2</span><span>No Safari, toque no botão <b>Compartilhar</b> — é o quadradinho com uma seta apontando para cima.</span></div>
+<div class="step"><span class="num">3</span><span>Deslize as opções e toque em <b>“Adicionar à Tela de Início”</b>. Se não encontrar, role a lista um pouquinho.</span></div>
+<div class="step"><span class="num">4</span><span>Toque em <b>“Adicionar”</b>, no canto superior. Pronto! O ícone da agenda aparecerá na tela inicial do seu iPhone.</span></div>
+<a class="open" href="./index.html">ABRIR MINHA AGENDA</a>
 </section>
-<p class="note">Se precisar de ajuda, peça a alguém de confiança para acompanhar esses passos. É rapidinho!</p>
+<div class="tip"><b>♥ Feito com carinho para você!</b><br>Se precisar, peça ajuda a alguém de confiança para seguir os passos. Depois de instalar, é só tocar no ícone da agenda para acessar.</div>
 </section>
-<footer class="footer">LB UNHAS E DESIGNER · AGENDAMENTO</footer>
+<footer class="footer">LB UNHAS E DESIGNER<span>BELEZA, CUIDADO E PRATICIDADE EM CADA DETALHE</span></footer>
 </main>
 <script>
 document.querySelectorAll('[data-platform]').forEach(button=>button.addEventListener('click',()=>{
