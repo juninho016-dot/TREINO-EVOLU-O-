@@ -27,9 +27,9 @@
 <div class="agenda-head"><div><div class="eyebrow">AGENDA DA SEMANA</div><h2 id="agendaWeekLabel">Terça a sábado</h2><div class="muted" style="font-size:12px">Veja todos os horários, inclusive os marcados com vários dias de antecedência.</div></div><div class="agenda-tools"><button id="prevWeek" type="button">← Semana anterior</button><button id="nextWeek" type="button">Próxima semana →</button></div></div>
 <div class="week-tabs"><button class="week-tab active" data-day="0">TER<small>—</small></button><button class="week-tab" data-day="1">QUA<small>—</small></button><button class="week-tab" data-day="2">QUI<small>—</small></button><button class="week-tab" data-day="3">SEX<small>—</small></button><button class="week-tab" data-day="4">SÁB<small>—</small></button></div>
 <div class="agenda-day-title"><h3 id="agendaDayTitle">Terça-feira</h3><span class="status-tag" id="agendaCount">Aguardando conexão</span></div>
-<div class="agenda-day-title"><h3>Pagamentos pendentes</h3></div>
+<div class="agenda-day-title"><h3>A receber no atendimento</h3></div>
 <div class="agenda-list" id="agendaList"><div class="agenda-empty">Carregando os agendamentos deste dia…</div></div>
-<div class="agenda-day-title"><h3>Pagos concluídos</h3></div>
+<div class="agenda-day-title"><h3>Recebimentos registrados</h3></div>
 <div class="agenda-list" id="paidAgendaList"></div>
 <section style="margin-top:28px">
  <div class="eyebrow">CONTROLE VIP</div><h2 class="section-title" style="margin-top:5px">Pedidos e clientes VIP</h2>
@@ -84,7 +84,7 @@ function startAdminAgenda(){
 }
 function paymentButton(key,time,r){
  const paid=r.paymentStatus==='paid';
- return paid?'<span class="pay-paid">● PAGO CONCLUÍDO</span>':'<button class="pay-pending" data-pay="'+escapeHtml(key+'|'+time)+'">● PENDENTE — CONFIRMAR</button>';
+ return paid?'<span class="pay-paid">● PAGAMENTO REGISTRADO</span>':'<button class="pay-pending" data-pay="'+escapeHtml(key+'|'+time)+'">● REGISTRAR RECEBIMENTO</button>';
 }
 function appointmentCard(key,time,r){
  const phone=String(r.phone||''),vip=!!vipRecords[normalizePhone(phone)]?.active;
