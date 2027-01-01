@@ -75,13 +75,6 @@ const $=id=>document.getElementById(id);
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function status(message){$('loginStatus').textContent=message}
 function showDashboard(){ $('loginView').classList.add('hidden');$('dashboard').classList.remove('hidden');$('moduleView').classList.add('hidden'); }
-auth.onAuthStateChanged(user=>{if(user){if(user.phoneNumber!=='+5516999943251'){status('Este número não está autorizado para o painel.');auth.signOut();return}showDashboard();startAdminAgenda()}else{$('dashboard').classList.add('hidden');$('loginView').classList.remove('hidden')}});
-$('sendCode').onclick=async()=>{const phone=$('phone').value.trim();if(!/^\+[1-9]\d{7,14}$/.test(phone)){status('Digite o número com código do país. Exemplo: +5516999999999');return}
- try{if(!recaptcha)recaptcha=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal'});await recaptcha.render();confirmation=await auth.signInWithPhoneNumber(phone,recaptcha);$('codeArea').classList.remove('hidden');status('Código enviado por SMS. Confira o celular da Luciana.')}
- catch(e){status('Não foi possível enviar o SMS: '+(e.code||e.message));if(recaptcha){try{recaptcha.clear()}catch(_){}recaptcha=null}}
-};
-$('verifyCode').onclick=async()=>{const code=$('code').value.trim();if(!confirmation||!/^\d{6}$/.test(code)){status('Digite o código de 6 dígitos recebido por SMS.');return}try{await confirmation.confirm(code);status('Acesso autenticado.')}catch(e){status('Código não confirmado: '+(e.code||e.message))}};
-
 const agendaDays=['Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 const ADMIN_PHONE='+5516999943251';
 const SERVICE_PRICES={Feminino:{'Fazer a mão':40,'Fazer o pé':40,'Mão e pé':70},Masculino:{'Fazer a mão':35,'Fazer o pé':35,'Mão e pé':60}};
@@ -301,18 +294,26 @@ $('nextWeek').onclick=()=>{agendaWeek.setDate(agendaWeek.getDate()+7);renderAgen
 $('back').onclick=()=>{$('moduleView').classList.add('hidden');$('dashboard').classList.remove('hidden');currentModule=''};
 $('signOut').onclick=()=>auth.signOut();
 function normalizeLoginPhone(v){let n=String(v||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(!n.startsWith('55'))n='55'+n;return '+'+n}
-$('sendCode').onclick=async()=>{
- const phone=normalizeLoginPhone($('phone').value);
- if(phone!==ADMIN_PHONE){status('Este número não está autorizado para o painel. Confira o celular cadastrado da Luciana.');return}
- const button=$('sendCode');button.disabled=true;button.textContent='ENVIANDO…';
+async function requestLoginCode(){
+ const button=$('sendCode');
+ if(button.disabled)return;
+ button.disabled=true;button.textContent='ENVIANDO…';
  try{
-  if(!recaptcha){recaptcha=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal'});await recaptcha.render();}
-  confirmation=await auth.signInWithPhoneNumber(phone,recaptcha);$('codeArea').classList.remove('hidden');status('Código enviado por SMS. Confira o celular da Luciana.');
- }catch(e){status('Não foi possível enviar o SMS: '+(e.code||e.message));if(recaptcha){try{recaptcha.clear()}catch(_){}recaptcha=null}}
- finally{button.disabled=false;button.textContent='ENVIAR CÓDIGO POR SMS'}
-};
+  if(!recaptcha){recaptcha=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'invisible'});await recaptcha.render();}
+  confirmation=await auth.signInWithPhoneNumber(ADMIN_PHONE,recaptcha);
+  $('codeArea').classList.remove('hidden');
+  status('Código enviado automaticamente por SMS para o celular da Luciana. Digite os 6 números recebidos.');
+  try{sessionStorage.setItem('lbSmsSentThisTab','1')}catch(_){}
+  button.textContent='REENVIAR CÓDIGO POR SMS';
+ }catch(e){
+  status('O envio automático não foi concluído ('+(e.code||e.message)+'). Se aparecer uma verificação de segurança, conclua-a e toque em Tentar enviar código.');
+  if(recaptcha){try{recaptcha.clear()}catch(_){}recaptcha=null;}
+  button.textContent='TENTAR ENVIAR CÓDIGO';
+ }finally{button.disabled=false;}
+}
+$('sendCode').onclick=()=>requestLoginCode();
 $('verifyCode').onclick=async()=>{
- const code=$('code').value.trim();if(!confirmation||!/^\d{6}$/.test(code)){status('Digite o código de 6 dígitos recebido por SMS.');return}
+ const code=$('code').value.trim();if(!confirmation||!/^\\d{6}$/.test(code)){status('Digite o código de 6 dígitos recebido por SMS.');return}
  const button=$('verifyCode');button.disabled=true;button.textContent='VERIFICANDO…';
  try{await confirmation.confirm(code);status('Acesso autenticado.')}
  catch(e){status('Código não confirmado: '+(e.code||e.message))}
@@ -327,6 +328,17 @@ auth.onAuthStateChanged(user=>{
   if(adminBookingsRef)adminBookingsRef.off();if(vipRef)vipRef.off();if(requestsRef)requestsRef.off();adminStarted=false;
  }
 });
+if(!auth.currentUser){
+ try{
+  if(!sessionStorage.getItem('lbSmsSentThisTab')){
+   status('Preparando o envio automático do código de acesso…');
+   setTimeout(()=>{if(!auth.currentUser)requestLoginCode()},700);
+  }else{
+   status('O código já foi solicitado nesta aba. Confira o SMS ou toque em Reenviar código.');
+  }
+ }catch(_){setTimeout(()=>{if(!auth.currentUser)requestLoginCode()},700);}
+}
+
 $('moduleText').textContent='Os dados são carregados diretamente do Firebase.';
 $('agendaCount').textContent='Conectando…';
 renderAgenda();
